@@ -40,6 +40,20 @@
 <div class="card"><div class="metric-label">Saldo total</div><strong id="debtTotal">R$ 0,00</strong></div>
 <div class="card"><div class="metric-label">Total para quitar</div><strong class="green" id="debtPayoff">R$ 0,00</strong></div>
 </div>
+<div class="card" style="margin-bottom:16px">
+<h3>Planejamento mensal</h3>
+<div class="form-grid">
+<div class="field"><label for="monthlyBudget">Quanto reservar por mês (R$)</label><input id="monthlyBudget" type="number" min="1" step="0.01" value="500"></div>
+<div class="field"><label for="debtStrategy">Estratégia de quitação</label><select id="debtStrategy"><option value="smallest">Bola de neve — menor saldo primeiro</option><option value="due">Vencimento mais próximo primeiro</option><option value="largest">Maior saldo primeiro</option></select></div>
+</div>
+<div class="debt-summary" style="margin-top:14px;margin-bottom:0">
+<div class="card"><div class="metric-label">Orçamento mensal</div><strong id="planBudget">R$ 500,00</strong></div>
+<div class="card"><div class="metric-label">Previsão simplificada</div><strong id="planMonths">—</strong></div>
+<div class="card"><div class="metric-label">Progresso quitado</div><strong id="planProgress">0%</strong></div>
+</div>
+<div id="planOrder" class="notice" style="margin-top:14px">Cadastre suas dívidas para gerar a ordem sugerida de quitação.</div>
+<p class="notice">Simulação aproximada, sem juros futuros, multas ou parcelas mínimas. Continue pagando os valores obrigatórios das demais dívidas. A previsão será mais precisa quando os juros e pagamentos mensais forem informados.</p>
+</div>
 <form id="debtForm" class="debt-form"><div class="form-grid">
 <div class="field"><label for="debtName">Nome da dívida</label><input id="debtName" maxlength="90" placeholder="Ex.: Cartão, empréstimo..." required></div>
 <div class="field"><label for="debtKind">Tipo</label><select id="debtKind"><option>Cartão de crédito</option><option>Empréstimo</option><option>Financiamento</option><option>Conta atrasada</option><option>Outra</option></select></div>
@@ -112,6 +126,46 @@ function renderDebts(){
  $('debtCount').textContent=String(debts.length);$('debtTotal').textContent=money(total);$('debtPayoff').textContent=money(payoff);
  $('debtRows').innerHTML=debts.map(d=>'<tr><td><div class="desc">'+esc(d.name)+'</div><div class="sub">'+esc(d.kind||'Outra')+'</div></td><td class="amount">'+money(d.current_balance)+'</td><td>'+money(d.discount)+'</td><td class="amount green">'+money(Math.max(0,d.current_balance-d.discount))+'</td><td>'+d.installments_remaining+'</td><td>'+(d.next_due?new Date(d.next_due+'T12:00:00').toLocaleDateString('pt-BR'):'—')+'</td><td><button class="delete" data-debt-id="'+d.id+'" aria-label="Excluir dívida">×</button></td></tr>').join('');
  $('debtEmpty').style.display=debts.length?'none':'block';
+ renderDebtPlan();
+}
+function renderDebtPlan(){
+ const budget=Math.max(0,Number($('monthlyBudget').value)||0);
+ const strategy=$('debtStrategy').value;
+ const list=debts.map(d=>({...d,payoff:Math.max(0,d.current_balance-d.discount)})).filter(d=>d.payoff>0);
+ if(strategy==='smallest')list.sort((a,b)=>a.payoff-b.payoff);
+ else if(strategy==='largest')list.sort((a,b)=>b.payoff-a.payoff);
+ else list.sort((a,b)=>(a.next_due||'9999-12-31').localeCompare(b.next_due||'9999-12-31'));
+ const total=list.reduce((sum,d)=>sum+d.payoff,0);
+ const paid=debts.reduce((sum,d)=>sum+Math.min(d.current_balance,d.paid_amount),0);
+ const original=debts.reduce((sum,d)=>sum+d.current_balance,0);
+ $('planBudget').textContent=money(budget);
+ $('planProgress').textContent=(original?Math.min(100,paid/original*100):0).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+ $('planMonths').textContent=budget>0?(total===0?'Quitadas':Math.ceil(total/budget)+' meses'):'Informe um valor';
+ if(!list.length){$('planOrder').textContent='Nenhuma dívida pendente para planejar.';return}
+ let remaining=budget, months=0, lines=[];
+ for(const d of list){
+   let needed=d.payoff;
+   if(remaining>0){const used=Math.min(remaining,needed);needed-=used;remaining-=used}
+   const debtMonths=Math.ceil(needed/budget)+(needed>0?0:0);
+   const startMonth=months;
+   if(needed>0&&budget>0){months+=Math.ceil(needed/budget);remaining=months>startMonth?0:remaining}
+   lines.push('<div style="padding:8px 0;border-bottom:1px solid var(--line)"><strong>'+esc(d.name)+'</strong> — '+money(d.payoff)+' <span class="sub">('+ (strategy==='smallest'?'menor saldo':strategy==='largest'?'maior saldo':'vencimento')+')</span></div>');
+ }
+ $('planOrder').innerHTML='<strong>Ordem sugerida:</strong>'+lines.join('')+'<div style="margin-top:10px">Total estimado: <strong>'+money(total)+'</strong>. A '+money(budget)+' por mês, cerca de <strong>'+Math.ceil(total/Math.max(1,budget))+' meses</strong>, sem considerar juros.</div>';
+}
+async function saveDebtPlan(){
+ const budget=Math.max(1,Number($('monthlyBudget').value)||500),strategy=$('debtStrategy').value;
+ const {error}=await client.auth.updateUser({data:{rfinance_monthly_debt_budget:budget,rfinance_debt_strategy:strategy}});
+ if(error)console.error('Não foi possível salvar as preferências do plano:',error.message);
+}
+$('monthlyBudget').addEventListener('input',renderDebtPlan);
+$('monthlyBudget').addEventListener('change',saveDebtPlan);
+$('debtStrategy').addEventListener('change',()=>{renderDebtPlan();saveDebtPlan()});
+function loadDebtPlanPreferences(user){
+ const meta=user.user_metadata||{};
+ $('monthlyBudget').value=Number(meta.rfinance_monthly_debt_budget)||500;
+ $('debtStrategy').value=['smallest','due','largest'].includes(meta.rfinance_debt_strategy)?meta.rfinance_debt_strategy:'smallest';
+ renderDebtPlan();
 }
 $('debtForm').addEventListener('submit',async e=>{
  e.preventDefault();const balance=Number($('debtBalance').value),discount=Number($('debtDiscount').value)||0,paid=Number($('debtPaid').value)||0,installments=Number($('debtInstallments').value)||0;
@@ -158,10 +212,10 @@ setTheme(localStorage.getItem(THEME)||'dark');$('themeBtn').addEventListener('cl
 client.auth.onAuthStateChange(async(_event,newSession)=>{
  session=newSession;
  if(!session){showLogin();return}
- showApp(session.user);
+ showApp(session.user);loadDebtPlanPreferences(session.user);
  try{await migrateLocalItems();await loadItems();await loadDebts()}
  catch(err){alert('Erro ao carregar seus dados: '+err.message)}
 });
-(async()=>{const {data,error}=await client.auth.getSession();if(error){message(error.message);return}session=data.session;if(session){showApp(session.user);try{await migrateLocalItems();await loadItems();await loadDebts()}catch(err){alert('Erro ao carregar seus dados: '+err.message)}}else showLogin()})();
+(async()=>{const {data,error}=await client.auth.getSession();if(error){message(error.message);return}session=data.session;if(session){showApp(session.user);loadDebtPlanPreferences(session.user);try{await migrateLocalItems();await loadItems();await loadDebts()}catch(err){alert('Erro ao carregar seus dados: '+err.message)}}else showLogin()})();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.error('Falha ao registrar o app:',err)));}
 </script></body></html>
