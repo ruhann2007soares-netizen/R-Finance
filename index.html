@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>R.Finance — Controle financeiro</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#e8edf5;background:#0b1220;font-synthesis:none;--bg:#0b1220;--panel:#121d2e;--panel2:#18263a;--text:#e8edf5;--muted:#91a0b5;--line:#26364d;--green:#35c98a;--red:#ff727f;--blue:#7aa7ff}
+:root[data-theme="light"]{color-scheme:light;--bg:#f3f6fb;--panel:#fff;--panel2:#edf2f8;--text:#172235;--muted:#65748b;--line:#dce4ef;--green:#13875a;--red:#d84d5c;--blue:#356edb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1180px;margin:auto;padding:26px 22px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:30px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#5b8cff,#35c98a);display:grid;place-items:center;color:white;font-weight:900;font-size:20px}.brand h1{font-size:20px;margin:0}.brand p{margin:3px 0 0;color:var(--muted);font-size:12px}.actions{display:flex;gap:9px}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:10px 14px;font-weight:650}.btn.primary{background:#3978ed;color:white;border-color:#3978ed}.intro{margin-bottom:22px}.intro h2{font-size:26px;margin:0 0 6px}.intro p{margin:0;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}.metric-label{color:var(--muted);font-size:13px}.metric{font-size:25px;font-weight:750;margin-top:10px;letter-spacing:-.6px}.metric-note{font-size:12px;color:var(--muted);margin-top:6px}.green{color:var(--green)}.red{color:var(--red)}.section{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;margin-top:18px}.section h3{margin:0 0 16px;font-size:16px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:var(--muted)}input,select{width:100%;padding:11px 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--text);outline:none}input:focus,select:focus{border-color:var(--blue)}.submit{width:100%;margin-top:13px;padding:12px}.transactions{margin-top:18px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:520px}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:550}td:last-child,th:last-child{text-align:right}.desc{font-weight:650}.sub{color:var(--muted);font-size:11px;margin-top:3px}.amount{font-weight:750;white-space:nowrap}.delete{border:0;background:transparent;color:var(--muted);font-size:17px}.empty{text-align:center;color:var(--muted);padding:26px}.bar-list{display:grid;gap:13px}.bar-row{display:grid;grid-template-columns:90px 1fr 82px;align-items:center;gap:10px;font-size:12px}.track{height:9px;border-radius:99px;background:var(--panel2);overflow:hidden}.fill{height:100%;border-radius:99px;background:var(--blue)}.foot{color:var(--muted);font-size:11px;text-align:center;margin-top:25px}.notice{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.section{grid-template-columns:1fr}}@media(max-width:480px){.app{padding:18px 14px 40px}.intro h2{font-size:22px}.metric{font-size:21px}.card{padding:14px}.top{align-items:flex-start}.brand h1{font-size:18px}.btn{padding:9px 10px;font-size:12px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+</style></head>
+<body><main class="app">
+<header class="top"><div class="brand"><div class="logo">R</div><div><h1>R.Finance</h1><p>Seu controle financeiro pessoal</p></div></div><div class="actions"><button class="btn" id="themeBtn" aria-label="Alternar tema">☀ / ☾</button></div></header>
+<section class="intro"><h2>Visão geral</h2><p>Acompanhe suas finanças e mantenha seus objetivos no caminho.</p></section>
+<section class="grid" aria-label="Resumo financeiro">
+<div class="card"><div class="metric-label">Saldo atual</div><div class="metric" id="balance">R$ 0,00</div><div class="metric-note">Receitas menos despesas</div></div>
+<div class="card"><div class="metric-label">Receitas do mês</div><div class="metric green" id="income">R$ 0,00</div><div class="metric-note">Entradas registradas</div></div>
+<div class="card"><div class="metric-label">Despesas do mês</div><div class="metric red" id="expense">R$ 0,00</div><div class="metric-note">Saídas registradas</div></div>
+<div class="card"><div class="metric-label">Investimentos no mês</div><div class="metric" id="investments">R$ 0,00</div><div class="metric-note">Aportes registrados</div></div>
+</section>
+<section class="section">
+<div class="card"><h3>Adicionar movimentação</h3><form id="txForm"><div class="form-grid">
+<div class="field"><label for="type">Tipo</label><select id="type"><option value="expense">Despesa</option><option value="income">Receita</option><option value="investment">Investimento</option></select></div>
+<div class="field"><label for="amount">Valor (R$)</label><input id="amount" type="number" min="0.01" step="0.01" placeholder="0,00" required></div>
+<div class="field"><label for="category">Categoria</label><select id="category"><option>Moradia</option><option>Alimentação</option><option>Transporte</option><option>Saúde</option><option>Educação</option><option>Lazer</option><option>Salário</option><option>Renda extra</option><option>Ações</option><option>CDB / CDI</option><option>Outros</option></select></div>
+<div class="field"><label for="date">Data</label><input id="date" type="date" required></div>
+<div class="field full"><label for="description">Descrição</label><input id="description" maxlength="70" placeholder="Ex.: Conta de energia" required></div>
+</div><button class="btn primary submit" type="submit">+ Salvar movimentação</button></form><p class="notice">Os lançamentos são manuais e ficam salvos neste navegador. Esta versão inicial ainda não sincroniza dados entre dispositivos.</p></div>
+<div class="card"><h3>Despesas por categoria — mês atual</h3><div id="categoryBars" class="bar-list"><div class="empty">Nenhuma despesa neste mês.</div></div></div>
+</section>
+<section class="card transactions"><h3>Movimentações recentes</h3><div class="table-wrap"><table><thead><tr><th>Descrição</th><th>Categoria</th><th>Data</th><th>Valor</th><th></th></tr></thead><tbody id="txRows"></tbody></table><div id="empty" class="empty">Nenhuma movimentação cadastrada.</div></div></section>
+<div class="foot">R.Finance · Controle pessoal · Seus dados permanecem neste navegador.</div>
+</main>
+<script>
+const KEY='rfinance.transactions.v1', THEME='rfinance.theme.v1';
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n);
+const today=new Date(); $('date').value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
+let items=[];try{items=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(items))items=[]}catch{items=[]}
+function save(){localStorage.setItem(KEY,JSON.stringify(items))}
+function currentMonth(d){return d.slice(0,7)===today.toISOString().slice(0,7)}
+function render(){
+ const month=items.filter(x=>currentMonth(x.date));
+ const sum=(arr,type)=>arr.filter(x=>x.type===type).reduce((a,x)=>a+x.amount,0);
+ const balance=sum(items,'income')-sum(items,'expense')-sum(items,'investment');
+ $('balance').textContent=money(balance);$('income').textContent=money(sum(month,'income'));$('expense').textContent=money(sum(month,'expense'));$('investments').textContent=money(sum(month,'investment'));
+ const rows=[...items].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+ $('txRows').innerHTML=rows.slice(0,30).map(x=>'<tr><td><div class="desc">'+esc(x.description)+'</div><div class="sub">'+({income:'Receita',expense:'Despesa',investment:'Investimento'}[x.type])+'</div></td><td>'+esc(x.category)+'</td><td>'+new Date(x.date+'T12:00:00').toLocaleDateString('pt-BR')+'</td><td class="amount '+(x.type==='income'?'green':x.type==='expense'?'red':'')+'">'+(x.type==='income'?'+':'−')+' '+money(x.amount)+'</td><td><button class="delete" data-id="'+x.id+'" aria-label="Excluir movimentação">×</button></td></tr>').join('');
+ $('empty').style.display=rows.length?'none':'block';
+ const cats={};month.filter(x=>x.type==='expense').forEach(x=>cats[x.category]=(cats[x.category]||0)+x.amount);
+ const entries=Object.entries(cats).sort((a,b)=>b[1]-a[1]), max=Math.max(1,...entries.map(x=>x[1]));
+ $('categoryBars').innerHTML=entries.length?entries.map(([name,val])=>'<div class="bar-row"><span>'+esc(name)+'</span><div class="track"><div class="fill" style="width:'+(val/max*100)+'%"></div></div><strong>'+money(val)+'</strong></div>').join(''):'<div class="empty">Nenhuma despesa neste mês.</div>';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('txForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number($('amount').value);if(!Number.isFinite(amount)||amount<=0)return;items.push({id:Date.now(),type:$('type').value,amount,category:$('category').value,date:$('date').value,description:$('description').value.trim()});save();e.target.reset();$('date').value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');render()});
+$('txRows').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;if(confirm('Excluir esta movimentação?')){items=items.filter(x=>String(x.id)!==b.dataset.id);save();render()}});
+function setTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem(THEME,t)}
+setTheme(localStorage.getItem(THEME)||'dark');$('themeBtn').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
+render();
+</script></body></html>
