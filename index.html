@@ -159,7 +159,7 @@ client.auth.onAuthStateChange(async(_event,newSession)=>{
  session=newSession;
  if(!session){showLogin();return}
  showApp(session.user);
- try{await migrateLocalItems();await loadItems()}
+ try{await migrateLocalItems();await loadItems();await loadDebts()}
  catch(err){alert('Erro ao carregar seus dados: '+err.message)}
 });
 (async()=>{const {data,error}=await client.auth.getSession();if(error){message(error.message);return}session=data.session;if(session){showApp(session.user);try{await migrateLocalItems();await loadItems();await loadDebts()}catch(err){alert('Erro ao carregar seus dados: '+err.message)}}else showLogin()})();
