@@ -136,8 +136,8 @@ function renderDebtPlan(){
  else if(strategy==='largest')list.sort((a,b)=>b.payoff-a.payoff);
  else list.sort((a,b)=>(a.next_due||'9999-12-31').localeCompare(b.next_due||'9999-12-31'));
  const total=list.reduce((sum,d)=>sum+d.payoff,0);
- const paid=debts.reduce((sum,d)=>sum+Math.min(d.current_balance,d.paid_amount),0);
- const original=debts.reduce((sum,d)=>sum+d.current_balance,0);
+ const paid=debts.reduce((sum,d)=>sum+Math.min(d.current_balance+d.paid_amount,d.paid_amount),0);
+ const original=debts.reduce((sum,d)=>sum+d.current_balance+d.paid_amount,0);
  $('planBudget').textContent=money(budget);
  $('planProgress').textContent=(original?Math.min(100,paid/original*100):0).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
  $('planMonths').textContent=budget>0?(total===0?'Quitadas':Math.ceil(total/budget)+' meses'):'Informe um valor';
