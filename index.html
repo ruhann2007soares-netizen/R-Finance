@@ -114,6 +114,6 @@ client.auth.onAuthStateChange(async(_event,newSession)=>{
  try{await migrateLocalItems();await loadItems()}
  catch(err){alert('Erro ao carregar seus dados: '+err.message)}
 });
-(async()=>{const {data,error}=await client.auth.getSession();if(error){message(error.message);return}session=data.session;if(session){showApp(session.user);try{await migrateLocalItems();await loadItems()}catch(err){alert('Erro ao carregar seus dados: '+err.message)}}else showLogin()})();
+(async()=>{const {data,error}=await client.auth.getSession();if(error){message(error.message);return}session=data.session;if(session){showApp(session.user);try{await migrateLocalItems();await loadItems();await loadDebts()}catch(err){alert('Erro ao carregar seus dados: '+err.message)}}else showLogin()})();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.error('Falha ao registrar o app:',err)));}
 </script></body></html>
