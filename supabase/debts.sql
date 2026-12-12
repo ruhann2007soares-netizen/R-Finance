@@ -13,7 +13,11 @@ create table if not exists public.debts (
  constraint debts_paid_check check(paid_amount<=current_balance-discount)
 );
 alter table public.debts enable row level security;
+drop policy if exists "Users can view own debts" on public.debts;
 create policy "Users can view own debts" on public.debts for select to authenticated using(auth.uid()=user_id);
+drop policy if exists "Users can insert own debts" on public.debts;
 create policy "Users can insert own debts" on public.debts for insert to authenticated with check(auth.uid()=user_id);
+drop policy if exists "Users can update own debts" on public.debts;
 create policy "Users can update own debts" on public.debts for update to authenticated using(auth.uid()=user_id) with check(auth.uid()=user_id);
+drop policy if exists "Users can delete own debts" on public.debts;
 create policy "Users can delete own debts" on public.debts for delete to authenticated using(auth.uid()=user_id);
