@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101827"><title>R.Finance — Controle financeiro</title>
+<meta name="theme-color" content="#101827"><meta name="description" content="Seu controle financeiro pessoal."><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="R.Finance"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon.svg" type="image/svg+xml"><title>R.Finance — Controle financeiro</title>
 <style>
 :root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#e8edf5;background:#0b1220;font-synthesis:none;--bg:#0b1220;--panel:#121d2e;--panel2:#18263a;--text:#e8edf5;--muted:#91a0b5;--line:#26364d;--green:#35c98a;--red:#ff727f;--blue:#7aa7ff}
 :root[data-theme="light"]{color-scheme:light;--bg:#f3f6fb;--panel:#fff;--panel2:#edf2f8;--text:#172235;--muted:#65748b;--line:#dce4ef;--green:#13875a;--red:#d84d5c;--blue:#356edb}
@@ -57,4 +57,5 @@ $('txRows').addEventListener('click',e=>{const b=e.target.closest('button[data-i
 function setTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem(THEME,t)}
 setTheme(localStorage.getItem(THEME)||'dark');$('themeBtn').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
 render();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.error('Falha ao registrar o app:',err)));}
 </script></body></html>
