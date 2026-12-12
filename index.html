@@ -7,10 +7,14 @@
 :root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#e8edf5;background:#0b1220;font-synthesis:none;--bg:#0b1220;--panel:#121d2e;--panel2:#18263a;--text:#e8edf5;--muted:#91a0b5;--line:#26364d;--green:#35c98a;--red:#ff727f;--blue:#7aa7ff}
 :root[data-theme="light"]{color-scheme:light;--bg:#f3f6fb;--panel:#fff;--panel2:#edf2f8;--text:#172235;--muted:#65748b;--line:#dce4ef;--green:#13875a;--red:#d84d5c;--blue:#356edb}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1180px;margin:auto;padding:26px 22px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:30px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#5b8cff,#35c98a);display:grid;place-items:center;color:white;font-weight:900;font-size:20px}.brand h1{font-size:20px;margin:0}.brand p{margin:3px 0 0;color:var(--muted);font-size:12px}.actions{display:flex;gap:9px}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:10px 14px;font-weight:650}.btn.primary{background:#3978ed;color:white;border-color:#3978ed}.intro{margin-bottom:22px}.intro h2{font-size:26px;margin:0 0 6px}.intro p{margin:0;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}.metric-label{color:var(--muted);font-size:13px}.metric{font-size:25px;font-weight:750;margin-top:10px;letter-spacing:-.6px}.metric-note{font-size:12px;color:var(--muted);margin-top:6px}.green{color:var(--green)}.red{color:var(--red)}.section{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;margin-top:18px}.section h3{margin:0 0 16px;font-size:16px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:var(--muted)}input,select{width:100%;padding:11px 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--text);outline:none}input:focus,select:focus{border-color:var(--blue)}.submit{width:100%;margin-top:13px;padding:12px}.transactions{margin-top:18px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:520px}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:550}td:last-child,th:last-child{text-align:right}.desc{font-weight:650}.sub{color:var(--muted);font-size:11px;margin-top:3px}.amount{font-weight:750;white-space:nowrap}.delete{border:0;background:transparent;color:var(--muted);font-size:17px}.empty{text-align:center;color:var(--muted);padding:26px}.bar-list{display:grid;gap:13px}.bar-row{display:grid;grid-template-columns:90px 1fr 82px;align-items:center;gap:10px;font-size:12px}.track{height:9px;border-radius:99px;background:var(--panel2);overflow:hidden}.fill{height:100%;border-radius:99px;background:var(--blue)}.foot{color:var(--muted);font-size:11px;text-align:center;margin-top:25px}.notice{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5}
+
+.auth-screen{min-height:100vh;display:grid;place-items:center;padding:22px}.auth-card{width:min(100%,420px);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px}.auth-card h2{margin:0 0 8px}.auth-card p{color:var(--muted);font-size:13px;line-height:1.5}.auth-card form{display:grid;gap:12px;margin-top:18px}.auth-card .field{margin:0}.auth-message{min-height:20px;font-size:12px;color:var(--muted);margin-top:12px}.auth-actions{display:flex;gap:8px;margin-top:12px}.auth-actions button{flex:1}.user-email{font-size:12px;color:var(--muted);max-width:180px;overflow-wrap:anywhere} [hidden]{display:none!important}
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.section{grid-template-columns:1fr}}@media(max-width:480px){.app{padding:18px 14px 40px}.intro h2{font-size:22px}.metric{font-size:21px}.card{padding:14px}.top{align-items:flex-start}.brand h1{font-size:18px}.btn{padding:9px 10px;font-size:12px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
 </style></head>
-<body><main class="app">
-<header class="top"><div class="brand"><div class="logo">R</div><div><h1>R.Finance</h1><p>Seu controle financeiro pessoal</p></div></div><div class="actions"><button class="btn" id="themeBtn" aria-label="Alternar tema">☀ / ☾</button></div></header>
+<body>
+<section class="auth-screen" id="authScreen"><div class="auth-card"><div class="brand"><div class="logo">R</div><div><h1>R.Finance</h1><p>Seu controle financeiro pessoal</p></div></div><h2 style="margin-top:24px">Acesse sua conta</h2><p>Entre ou crie sua conta para manter seus dados sincronizados entre seus dispositivos.</p><form id="authForm"><div class="field"><label for="authEmail">E-mail</label><input id="authEmail" type="email" autocomplete="email" placeholder="seu@email.com" required></div><div class="field"><label for="authPassword">Senha</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Mínimo de 6 caracteres" required></div><button class="btn primary" id="loginBtn" type="submit">Entrar</button></form><div class="auth-actions"><button class="btn" id="signupBtn" type="button">Criar conta</button></div><div class="auth-message" id="authMessage" role="status"></div></div></section>
+<main class="app" id="app" hidden>
+<header class="top"><div class="brand"><div class="logo">R</div><div><h1>R.Finance</h1><p>Seu controle financeiro pessoal</p></div></div><div class="actions"><span class="user-email" id="userEmail"></span><button class="btn" id="themeBtn" aria-label="Alternar tema">☀ / ☾</button><button class="btn" id="logoutBtn" type="button">Sair</button></div></header>
 <section class="intro"><h2>Visão geral</h2><p>Acompanhe suas finanças e mantenha seus objetivos no caminho.</p></section>
 <section class="grid" aria-label="Resumo financeiro">
 <div class="card"><div class="metric-label">Saldo atual</div><div class="metric" id="balance">R$ 0,00</div><div class="metric-note">Receitas menos despesas</div></div>
@@ -25,26 +29,50 @@
 <div class="field"><label for="category">Categoria</label><select id="category"><option>Moradia</option><option>Alimentação</option><option>Transporte</option><option>Saúde</option><option>Educação</option><option>Lazer</option><option>Salário</option><option>Renda extra</option><option>Ações</option><option>CDB / CDI</option><option>Outros</option></select></div>
 <div class="field"><label for="date">Data</label><input id="date" type="date" required></div>
 <div class="field full"><label for="description">Descrição</label><input id="description" maxlength="70" placeholder="Ex.: Conta de energia" required></div>
-</div><button class="btn primary submit" type="submit">+ Salvar movimentação</button></form><p class="notice">Os lançamentos são manuais e ficam salvos neste navegador. Esta versão inicial ainda não sincroniza dados entre dispositivos.</p></div>
+</div><button class="btn primary submit" type="submit">+ Salvar movimentação</button></form><p class="notice">Movimentações sincronizadas com sua conta. Acesse com o mesmo e-mail em seus dispositivos.</p></div>
 <div class="card"><h3>Despesas por categoria — mês atual</h3><div id="categoryBars" class="bar-list"><div class="empty">Nenhuma despesa neste mês.</div></div></div>
 </section>
 <section class="card transactions"><h3>Movimentações recentes</h3><div class="table-wrap"><table><thead><tr><th>Descrição</th><th>Categoria</th><th>Data</th><th>Valor</th><th></th></tr></thead><tbody id="txRows"></tbody></table><div id="empty" class="empty">Nenhuma movimentação cadastrada.</div></div></section>
-<div class="foot">R.Finance · Controle pessoal · Seus dados permanecem neste navegador.</div>
+<div class="foot">R.Finance · Controle pessoal · Dados protegidos por acesso individual.</div>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL='https://zqzkzqcmhhqkleppvgcz.supabase.co';
+const SUPABASE_KEY='sb_publishable_Y0gloCqf_-0CSELRPCtTHA_CPAZlp4-';
 const KEY='rfinance.transactions.v1', THEME='rfinance.theme.v1';
 const $=id=>document.getElementById(id);
 const money=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(n);
-const today=new Date(); $('date').value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
-let items=[];try{items=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(items))items=[]}catch{items=[]}
-function save(){localStorage.setItem(KEY,JSON.stringify(items))}
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let session=null, items=[];
+const today=new Date();
+$('date').value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
+function message(text){$('authMessage').textContent=text}
+function showApp(user){$('authScreen').hidden=true;$('app').hidden=false;$('userEmail').textContent=user.email||''}
+function showLogin(){ $('authScreen').hidden=false;$('app').hidden=true; }
+async function loadItems(){
+ const {data,error}=await client.from('transactions').select('*').order('date',{ascending:false}).order('created_at',{ascending:false});
+ if(error)throw error;
+ items=(data||[]).map(x=>({...x,amount:Number(x.amount),description:x.description||''}));
+ render();
+}
+async function migrateLocalItems(){
+ let old=[];try{old=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(old))old=[]}catch{old=[]}
+ if(!old.length)return;
+ const {count,error}=await client.from('transactions').select('id',{count:'exact',head:true});
+ if(error)throw error;
+ if(count===0){
+  const rows=old.filter(x=>x&&['income','expense','investment'].includes(x.type)&&Number(x.amount)>0&&x.date).map(x=>({user_id:session.user.id,type:x.type,amount:Number(x.amount),category:String(x.category||'Outros'),date:x.date,description:String(x.description||'Movimentação importada')}));
+  if(rows.length){const {error:insertError}=await client.from('transactions').insert(rows);if(insertError)throw insertError;}
+ }
+ localStorage.removeItem(KEY);
+}
 function currentMonth(d){return d.slice(0,7)===today.toISOString().slice(0,7)}
 function render(){
  const month=items.filter(x=>currentMonth(x.date));
  const sum=(arr,type)=>arr.filter(x=>x.type===type).reduce((a,x)=>a+x.amount,0);
  const balance=sum(items,'income')-sum(items,'expense')-sum(items,'investment');
  $('balance').textContent=money(balance);$('income').textContent=money(sum(month,'income'));$('expense').textContent=money(sum(month,'expense'));$('investments').textContent=money(sum(month,'investment'));
- const rows=[...items].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+ const rows=[...items].sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
  $('txRows').innerHTML=rows.slice(0,30).map(x=>'<tr><td><div class="desc">'+esc(x.description)+'</div><div class="sub">'+({income:'Receita',expense:'Despesa',investment:'Investimento'}[x.type])+'</div></td><td>'+esc(x.category)+'</td><td>'+new Date(x.date+'T12:00:00').toLocaleDateString('pt-BR')+'</td><td class="amount '+(x.type==='income'?'green':x.type==='expense'?'red':'')+'">'+(x.type==='income'?'+':'−')+' '+money(x.amount)+'</td><td><button class="delete" data-id="'+x.id+'" aria-label="Excluir movimentação">×</button></td></tr>').join('');
  $('empty').style.display=rows.length?'none':'block';
  const cats={};month.filter(x=>x.type==='expense').forEach(x=>cats[x.category]=(cats[x.category]||0)+x.amount);
@@ -52,10 +80,40 @@ function render(){
  $('categoryBars').innerHTML=entries.length?entries.map(([name,val])=>'<div class="bar-row"><span>'+esc(name)+'</span><div class="track"><div class="fill" style="width:'+(val/max*100)+'%"></div></div><strong>'+money(val)+'</strong></div>').join(''):'<div class="empty">Nenhuma despesa neste mês.</div>';
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('txForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number($('amount').value);if(!Number.isFinite(amount)||amount<=0)return;items.push({id:Date.now(),type:$('type').value,amount,category:$('category').value,date:$('date').value,description:$('description').value.trim()});save();e.target.reset();$('date').value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');render()});
-$('txRows').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;if(confirm('Excluir esta movimentação?')){items=items.filter(x=>String(x.id)!==b.dataset.id);save();render()}});
+$('authForm').addEventListener('submit',async e=>{
+ e.preventDefault();const email=$('authEmail').value.trim(),password=$('authPassword').value;
+ $('loginBtn').disabled=true;message('Entrando...');
+ try{const {error}=await client.auth.signInWithPassword({email,password});if(error)throw error;}
+ catch(err){message(err.message==='Invalid login credentials'?'E-mail ou senha incorretos.':err.message)}
+ finally{$('loginBtn').disabled=false}
+});
+$('signupBtn').addEventListener('click',async()=>{
+ const email=$('authEmail').value.trim(),password=$('authPassword').value;
+ if(!email||password.length<6){message('Informe um e-mail válido e uma senha com pelo menos 6 caracteres.');return}
+ $('signupBtn').disabled=true;message('Criando sua conta...');
+ try{const {data,error}=await client.auth.signUp({email,password});if(error)throw error;
+  message(data.session?'Conta criada. Acessando...':'Conta criada. Verifique seu e-mail para confirmar o cadastro e depois entre.');
+ }catch(err){message(err.message)}finally{$('signupBtn').disabled=false}
+});
+$('logoutBtn').addEventListener('click',async()=>{await client.auth.signOut();items=[];render();showLogin()});
+$('txForm').addEventListener('submit',async e=>{
+ e.preventDefault();const amount=Number($('amount').value);if(!Number.isFinite(amount)||amount<=0)return;
+ const row={user_id:session.user.id,type:$('type').value,amount,category:$('category').value,date:$('date').value,description:$('description').value.trim()};
+ const button=e.submitter;button.disabled=true;button.textContent='Salvando...';
+ try{const {error}=await client.from('transactions').insert(row);if(error)throw error;await loadItems();e.target.reset();$('date').value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');}
+ catch(err){alert('Não foi possível salvar: '+err.message)}
+ finally{button.disabled=false;button.textContent='+ Salvar movimentação'}
+});
+$('txRows').addEventListener('click',async e=>{const b=e.target.closest('button[data-id]');if(!b)return;if(confirm('Excluir esta movimentação?')){b.disabled=true;const {error}=await client.from('transactions').delete().eq('id',b.dataset.id);if(error){alert('Não foi possível excluir: '+error.message);b.disabled=false;return}await loadItems()}});
 function setTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem(THEME,t)}
 setTheme(localStorage.getItem(THEME)||'dark');$('themeBtn').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
-render();
+client.auth.onAuthStateChange(async(_event,newSession)=>{
+ session=newSession;
+ if(!session){showLogin();return}
+ showApp(session.user);
+ try{await migrateLocalItems();await loadItems()}
+ catch(err){alert('Erro ao carregar seus dados: '+err.message)}
+});
+(async()=>{const {data,error}=await client.auth.getSession();if(error){message(error.message);return}session=data.session;if(session){showApp(session.user);try{await migrateLocalItems();await loadItems()}catch(err){alert('Erro ao carregar seus dados: '+err.message)}}else showLogin()})();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.error('Falha ao registrar o app:',err)));}
 </script></body></html>
