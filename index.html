@@ -48,7 +48,7 @@
 /* Carteira de investimentos */
 .investment-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}.investment-summary .card{padding:14px}.investment-summary strong{display:block;font-size:20px;margin-top:7px}.investment-form{margin-bottom:16px}.investment-table{min-width:760px}
 @media(max-width:560px){.investment-summary{grid-template-columns:1fr}.investment-table{min-width:700px}}
-</style></head>
+/* Metas financeiras */\n.goal-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}.goal-summary .card{padding:14px}.goal-summary strong{display:block;font-size:20px;margin-top:7px}.goal-form{margin-bottom:16px}.goal-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.goal-card h3{margin:0 0 6px}.goal-card .goal-description{color:var(--muted);font-size:12px;line-height:1.5;min-height:18px}.goal-progress{height:10px;background:var(--panel2);border-radius:99px;overflow:hidden;margin:14px 0 8px}.goal-progress span{display:block;height:100%;background:var(--blue);border-radius:99px}.goal-meta{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px}.goal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}.goal-actions .btn{padding:7px 10px;font-size:12px}.goal-complete{color:var(--green)}@media(max-width:560px){.goal-summary{grid-template-columns:1fr}.goal-list{grid-template-columns:1fr}}\n</style></head>
 <body>
 <section class="auth-screen" id="authScreen"><div class="auth-card"><div class="brand"><div class="logo">R</div><div><h1>R.Finance</h1><p>Seu controle financeiro pessoal</p></div></div><h2 style="margin-top:24px">Acesse sua conta</h2><p>Entre ou crie sua conta para manter seus dados sincronizados entre seus dispositivos.</p><form id="authForm"><div class="field"><label for="authEmail">E-mail</label><input id="authEmail" type="email" autocomplete="email" placeholder="seu@email.com" required></div><div class="field"><label for="authPassword">Senha</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Mínimo de 6 caracteres" required></div><button class="btn primary" id="loginBtn" type="submit">Entrar</button></form><div class="auth-actions"><button class="btn" id="signupBtn" type="button">Criar conta</button></div><div class="auth-message" id="authMessage" role="status"></div></div></section>
 <main class="app" id="app" hidden>
@@ -139,7 +139,27 @@
 <div class="card"><h3 style="margin-top:0">Aplicações cadastradas</h3><div class="table-wrap"><table class="investment-table"><thead><tr><th>Investimento</th><th>Tipo</th><th>Instituição</th><th>Aplicado</th><th>Valor atual</th><th>Resultado</th><th></th></tr></thead><tbody id="investmentRows"></tbody></table><div id="investmentEmpty" class="empty">Nenhum investimento cadastrado.</div></div>
 <p class="notice">Os valores são informados por você. O R.Finance não consulta cotações ou rentabilidade automaticamente.</p></div>
 </section>
-<section class="card page-view placeholder-page" data-view="goals" hidden><div class="placeholder-inner"><div class="placeholder-icon">◎</div><h3>Metas financeiras</h3><p>Área reservada para suas metas de reserva de emergência, imóveis, automóveis e independência financeira.</p></div></section>
+<section class="page-view" data-view="goals" hidden>
+<div class="page-heading"><h2>Minhas metas</h2><p>Defina objetivos, acompanhe seus aportes e veja seu progresso.</p></div>
+<div class="goal-summary">
+ <div class="card"><div class="metric-label">Metas cadastradas</div><strong id="goalCount">0</strong></div>
+ <div class="card"><div class="metric-label">Valor dos objetivos</div><strong id="goalTargetTotal">R$ 0,00</strong></div>
+ <div class="card"><div class="metric-label">Já acumulado</div><strong id="goalCurrentTotal">R$ 0,00</strong></div>
+</div>
+<div class="card goal-form">
+ <h3 id="goalFormTitle" style="margin-top:0">+ Nova meta financeira</h3>
+ <form id="goalForm"><div class="form-grid">
+  <div class="field"><label for="goalName">Nome da meta</label><input id="goalName" maxlength="90" placeholder="Ex.: Reserva de emergência" required></div>
+  <div class="field"><label for="goalDeadline">Prazo desejado</label><input id="goalDeadline" type="date"></div>
+  <div class="field"><label for="goalTarget">Valor desejado (R$)</label><input id="goalTarget" type="number" min="0.01" step="0.01" placeholder="0,00" required></div>
+  <div class="field"><label for="goalCurrent">Quanto já acumulou (R$)</label><input id="goalCurrent" type="number" min="0" step="0.01" value="0" required></div>
+  <div class="field full"><label for="goalDescription">Descrição (opcional)</label><input id="goalDescription" maxlength="300" placeholder="Detalhes ou finalidade desta meta"></div>
+ </div><button class="btn primary submit" id="goalSubmit" type="submit">+ Salvar meta</button>
+ <button class="btn submit" id="goalCancelEdit" type="button" hidden>Cancelar edição</button></form>
+</div>
+<div class="goal-list" id="goalList"></div>
+<div class="card empty" id="goalEmpty">Nenhuma meta cadastrada. Crie sua primeira meta acima.</div>
+</section>
 <section class="card page-view placeholder-page" data-view="planning" hidden><div class="placeholder-inner"><div class="placeholder-icon">▦</div><h3>Planejamento</h3><p>Em breve: orçamento mensal, projeções e acompanhamento do seu plano financeiro.</p></div></section>
 <section class="card page-view placeholder-page" data-view="settings" hidden><div class="placeholder-inner"><div class="placeholder-icon">⚙</div><h3>Configurações</h3><p>Preferências da conta e aparência. Use o botão de tema no cabeçalho para alternar entre os modos claro e escuro.</p></div></section>
 <div class="foot">R.Finance · Controle pessoal · Dados protegidos por acesso individual.</div></div>
@@ -324,6 +344,64 @@ $('investmentRows').addEventListener('click',async e=>{
  await loadInvestments();
 });
 
+let financialGoals=[],editingGoalId=null;
+async function loadGoals(){
+ const {data,error}=await client.from('financial_goals').select('*').order('created_at',{ascending:false});
+ if(error)throw error;
+ financialGoals=(data||[]).map(x=>({...x,target_amount:Number(x.target_amount)||0,current_amount:Number(x.current_amount)||0}));
+ renderGoals();
+}
+function renderGoals(){
+ const target=financialGoals.reduce((sum,x)=>sum+x.target_amount,0);
+ const current=financialGoals.reduce((sum,x)=>sum+x.current_amount,0);
+ $('goalCount').textContent=String(financialGoals.length);
+ $('goalTargetTotal').textContent=money(target);
+ $('goalCurrentTotal').textContent=money(current);
+ $('goalList').innerHTML=financialGoals.map(x=>{
+  const percent=x.target_amount>0?x.current_amount/x.target_amount*100:0;
+  const width=Math.min(100,Math.max(0,percent));
+  const deadline=x.deadline?new Date(x.deadline+'T12:00:00').toLocaleDateString('pt-BR'):'Sem prazo definido';
+  return '<article class="card goal-card"><h3>'+esc(x.name)+'</h3><div class="goal-description">'+esc(x.description||'Meta financeira')+'</div><div class="goal-progress" role="progressbar" aria-valuenow="'+Math.round(width)+'" aria-valuemin="0" aria-valuemax="100"><span style="width:'+width+'%"></span></div><div class="goal-meta"><strong class="'+(percent>=100?'goal-complete':'')+'">'+percent.toLocaleString('pt-BR',{maximumFractionDigits:1})+'% concluído</strong><span>'+money(x.current_amount)+' / '+money(x.target_amount)+'</span></div><div class="goal-meta" style="margin-top:7px"><span>Prazo: '+deadline+'</span><span>Faltam '+money(Math.max(0,x.target_amount-x.current_amount))+'</span></div><div class="goal-actions"><button class="btn" type="button" data-goal-edit="'+x.id+'">Editar</button><button class="btn" type="button" data-goal-delete="'+x.id+'">Excluir</button></div></article>';
+ }).join('');
+ $('goalEmpty').hidden=financialGoals.length>0;
+}
+function resetGoalForm(){
+ editingGoalId=null;$('goalForm').reset();$('goalCurrent').value='0';
+ $('goalFormTitle').textContent='+ Nova meta financeira';$('goalSubmit').textContent='+ Salvar meta';$('goalCancelEdit').hidden=true;
+}
+$('goalForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const target=Number($('goalTarget').value),current=Number($('goalCurrent').value);
+ if(!Number.isFinite(target)||target<=0||!Number.isFinite(current)||current<0){alert('Confira os valores informados.');return}
+ const row={user_id:session.user.id,name:$('goalName').value.trim(),description:$('goalDescription').value.trim()||null,target_amount:target,current_amount:current,deadline:$('goalDeadline').value||null};
+ const button=$('goalSubmit');button.disabled=true;button.textContent='Salvando...';
+ try{
+  const query=editingGoalId?client.from('financial_goals').update(row).eq('id',editingGoalId):client.from('financial_goals').insert(row);
+  const {error}=await query;if(error)throw error;
+  await loadGoals();resetGoalForm();
+ }catch(err){alert('Não foi possível salvar a meta: '+err.message)}
+ finally{button.disabled=false;if(!editingGoalId)button.textContent='+ Salvar meta';}
+});
+$('goalCancelEdit').addEventListener('click',resetGoalForm);
+$('goalList').addEventListener('click',async e=>{
+ const edit=e.target.closest('button[data-goal-edit]');
+ const del=e.target.closest('button[data-goal-delete]');
+ if(edit){
+  const goal=financialGoals.find(x=>x.id===edit.dataset.goalEdit);if(!goal)return;
+  editingGoalId=goal.id;$('goalName').value=goal.name;$('goalDescription').value=goal.description||'';
+  $('goalTarget').value=goal.target_amount;$('goalCurrent').value=goal.current_amount;$('goalDeadline').value=goal.deadline||'';
+  $('goalFormTitle').textContent='Editar meta financeira';$('goalSubmit').textContent='Salvar alterações';$('goalCancelEdit').hidden=false;
+  $('goalForm').scrollIntoView({behavior:'smooth',block:'start'});return;
+ }
+ if(del){
+  if(!confirm('Excluir esta meta financeira?'))return;
+  del.disabled=true;
+  const {error}=await client.from('financial_goals').delete().eq('id',del.dataset.goalDelete);
+  if(error){alert('Não foi possível excluir a meta: '+error.message);del.disabled=false;return}
+  await loadGoals();if(editingGoalId===del.dataset.goalDelete)resetGoalForm();
+ }
+});
+
 $('authForm').addEventListener('submit',async e=>{
  e.preventDefault();const email=$('authEmail').value.trim(),password=$('authPassword').value;
  $('loginBtn').disabled=true;message('Entrando...');
@@ -355,9 +433,9 @@ client.auth.onAuthStateChange(async(_event,newSession)=>{
  session=newSession;
  if(!session){showLogin();return}
  showApp(session.user);loadDebtPlanPreferences(session.user);
- try{await migrateLocalItems();await loadItems();await loadDebts();await loadInvestments()}
+ try{await migrateLocalItems();await loadItems();await loadDebts();await loadInvestments();await loadGoals()}
  catch(err){alert('Erro ao carregar seus dados: '+err.message)}
 });
-(async()=>{const {data,error}=await client.auth.getSession();if(error){message(error.message);return}session=data.session;if(session){showApp(session.user);loadDebtPlanPreferences(session.user);try{await migrateLocalItems();await loadItems();await loadDebts()}catch(err){alert('Erro ao carregar seus dados: '+err.message)}}else showLogin()})();
+(async()=>{const {data,error}=await client.auth.getSession();if(error){message(error.message);return}session=data.session;if(session){showApp(session.user);loadDebtPlanPreferences(session.user);try{await migrateLocalItems();await loadItems();await loadDebts();await loadInvestments();await loadGoals()}catch(err){alert('Erro ao carregar seus dados: '+err.message)}}else showLogin()})();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.error('Falha ao registrar o app:',err)));}
 </script></body></html>
