@@ -54,22 +54,32 @@
 .planning-controls,.planning-limits{margin-bottom:16px}.planning-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.planning-summary .card{padding:14px}.planning-summary strong{display:block;font-size:20px;margin-top:7px}.planning-category-row{display:grid;grid-template-columns:minmax(120px,1fr) minmax(110px,180px);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.planning-category-row:last-child{border-bottom:0}.planning-category-row label{font-size:13px;font-weight:650}.planning-progress-row{display:grid;grid-template-columns:minmax(100px,150px) 1fr auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:12px}.planning-progress-row:last-child{border-bottom:0}.planning-track{height:9px;background:var(--panel2);border-radius:99px;overflow:hidden}.planning-track span{display:block;height:100%;background:var(--blue);border-radius:99px}.planning-over{color:var(--red)}@media(max-width:760px){.planning-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.planning-summary{grid-template-columns:1fr}.planning-progress-row{grid-template-columns:1fr auto}.planning-progress-row .planning-track{grid-column:1/-1;grid-row:2}.planning-category-row{grid-template-columns:1fr 120px}}
 :root[data-theme="graphite"]{color-scheme:dark;--bg:#111315;--panel:#1b1f22;--panel2:#252b30;--text:#edf1f3;--muted:#a0abb2;--line:#343d43;--green:#55d6a0;--red:#ff7d86;--blue:#8bb6ff}
 :root[data-theme="forest"]{color-scheme:dark;--bg:#0d1916;--panel:#14251f;--panel2:#1c342a;--text:#e6f4ec;--muted:#9bb8a8;--line:#294638;--green:#63d69a;--red:#ff8585;--blue:#7bc9a0}
-.theme-preview{display:flex;gap:10px;margin-top:16px}.theme-swatch{width:42px;height:28px;border-radius:8px;border:1px solid var(--line)}.swatch-dark{background:linear-gradient(135deg,#0b1220 50%,#3978ed 50%)}.swatch-graphite{background:linear-gradient(135deg,#111315 50%,#8bb6ff 50%)}.swatch-forest{background:linear-gradient(135deg,#0d1916 50%,#63d69a 50%)}.swatch-light{background:linear-gradient(135deg,#f3f6fb 50%,#356edb 50%)}</style></head>
+.theme-preview{display:flex;gap:10px;margin-top:16px}.theme-swatch{width:42px;height:28px;border-radius:8px;border:1px solid var(--line)}.swatch-dark{background:linear-gradient(135deg,#0b1220 50%,#3978ed 50%)}.swatch-graphite{background:linear-gradient(135deg,#111315 50%,#8bb6ff 50%)}.swatch-forest{background:linear-gradient(135deg,#0d1916 50%,#63d69a 50%)}.swatch-light{background:linear-gradient(135deg,#f3f6fb 50%,#356edb 50%)}
+/* Personalização de ícones, cartões e tabelas */
+.customization-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+:root[data-card-style="accent"] .card{box-shadow:inset 3px 0 0 var(--blue)}
+:root[data-card-style="flat"] .card{border-radius:10px;box-shadow:none;background:var(--bg)}
+:root[data-table-style="striped"] tbody tr:nth-child(even){background:var(--panel2)}
+:root[data-table-style="compact"] th,:root[data-table-style="compact"] td{padding:7px 8px;font-size:12px}
+:root[data-icon-style="minimal"] .nav-icon{opacity:.68;font-size:14px}
+:root[data-icon-style="emoji"] .nav-icon{font-size:17px}
+@media(max-width:560px){.customization-grid{grid-template-columns:1fr}}
+</style></head>
 <body>
 <section class="auth-screen" id="authScreen"><div class="auth-card"><div class="brand"><div class="logo">R</div><div><h1>R.Finance</h1><p>Seu controle financeiro pessoal</p></div></div><h2 style="margin-top:24px">Acesse sua conta</h2><p>Entre ou crie sua conta para manter seus dados sincronizados entre seus dispositivos.</p><form id="authForm"><div class="field"><label for="authEmail">E-mail</label><input id="authEmail" type="email" autocomplete="email" placeholder="seu@email.com" required></div><div class="field"><label for="authPassword">Senha</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Mínimo de 6 caracteres" required></div><button class="btn primary" id="loginBtn" type="submit">Entrar</button></form><div class="auth-actions"><button class="btn" id="signupBtn" type="button">Criar conta</button></div><div class="auth-message" id="authMessage" role="status"></div></div></section>
 <main class="app" id="app" hidden>
 <aside class="sidebar" id="sidebar" aria-label="Menu principal">
  <div class="sidebar-brand"><div class="logo">R</div><div><strong>R.Finance</strong><small>Gestão financeira</small></div></div>
  <div><div class="nav-label">MENU PRINCIPAL</div><nav class="nav-list">
- <button class="nav-link active" data-page="dashboard"><span class="nav-icon">▦</span>Dashboard</button>
- <button class="nav-link" data-page="transactions"><span class="nav-icon">⇄</span>Movimentações</button>
- <button class="nav-link" data-page="debts"><span class="nav-icon">▤</span>Dívidas</button>
- <button class="nav-link" data-page="investments"><span class="nav-icon">↗</span>Investimentos</button>
- <button class="nav-link" data-page="goals"><span class="nav-icon">◎</span>Metas financeiras</button>
- <button class="nav-link" data-page="planning"><span class="nav-icon">▦</span>Planejamento</button>
+ <button class="nav-link active" data-page="dashboard"><span class="nav-icon" data-icon-key="dashboard">▦</span>Dashboard</button>
+ <button class="nav-link" data-page="transactions"><span class="nav-icon" data-icon-key="transactions">⇄</span>Movimentações</button>
+ <button class="nav-link" data-page="debts"><span class="nav-icon" data-icon-key="debts">▤</span>Dívidas</button>
+ <button class="nav-link" data-page="investments"><span class="nav-icon" data-icon-key="investments">↗</span>Investimentos</button>
+ <button class="nav-link" data-page="goals"><span class="nav-icon" data-icon-key="goals">◎</span>Metas financeiras</button>
+ <button class="nav-link" data-page="planning"><span class="nav-icon" data-icon-key="planning">▦</span>Planejamento</button>
  </nav></div>
  <div><div class="nav-label">PREFERÊNCIAS</div><nav class="nav-list">
- <button class="nav-link" data-page="settings"><span class="nav-icon">⚙</span>Configurações</button>
+ <button class="nav-link" data-page="settings"><span class="nav-icon" data-icon-key="settings">⚙</span>Configurações</button>
  </nav></div>
  <div class="sidebar-bottom">Seu dinheiro, seus planos.<br>R.Finance © 2026</div>
 </aside><div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div><div class="workspace"><header class="top"><button class="btn mobile-menu" id="menuToggle" type="button" aria-label="Abrir menu">☰</button><div class="brand"><div class="logo">R</div><div><h1>R.Finance</h1><p>Seu controle financeiro pessoal</p></div></div><div class="actions"><span class="user-email" id="userEmail"></span><button class="btn" id="themeBtn" aria-label="Alternar tema">☀ / ☾</button><button class="btn" id="logoutBtn" type="button">Sair</button></div></header>
@@ -187,7 +197,14 @@
 <p class="notice">Escolha uma paleta. Sua preferência será salva na sua conta e acompanhada nos seus dispositivos.</p>
 <div class="field"><label for="themeChoice">Tema visual</label><select id="themeChoice"><option value="dark">Azul noturno</option><option value="graphite">Grafite</option><option value="forest">Verde floresta</option><option value="light">Claro</option></select></div>
 <div class="theme-preview" aria-hidden="true"><span class="theme-swatch swatch-dark"></span><span class="theme-swatch swatch-graphite"></span><span class="theme-swatch swatch-forest"></span><span class="theme-swatch swatch-light"></span></div>
-<div class="notice" id="themeStatus" role="status">O tema selecionado será aplicado ao painel.</div></div></section>
+<div class="notice" id="themeStatus" role="status">O tema selecionado será aplicado ao painel.</div>
+<div class="customization-grid">
+<div class="field"><label for="iconStyle">Estilo dos ícones do menu</label><select id="iconStyle"><option value="symbols">Símbolos</option><option value="emoji">Emojis</option><option value="minimal">Minimalista</option></select></div>
+<div class="field"><label for="cardStyle">Aparência dos cartões</label><select id="cardStyle"><option value="standard">Padrão</option><option value="accent">Destaque colorido</option><option value="flat">Discreto</option></select></div>
+<div class="field"><label for="tableStyle">Aparência das tabelas</label><select id="tableStyle"><option value="standard">Padrão</option><option value="striped">Linhas alternadas</option><option value="compact">Compacta</option></select></div>
+</div>
+<button class="btn primary submit" id="saveUiPreferences" type="button">Salvar personalização</button>
+<div class="notice" id="uiPreferencesStatus" role="status">Escolha suas preferências e salve para aplicar em sua conta.</div></div></section>
 <div class="foot">R.Finance · Controle pessoal · Dados protegidos por acesso individual.</div></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -229,7 +246,7 @@ function setupNavigation(){
 }
 
 function message(text){$('authMessage').textContent=text}
-function showApp(user){$('authScreen').hidden=true;$('app').hidden=false;$('userEmail').textContent=user.email||'';loadThemePreference(user);setupNavigation()}
+function showApp(user){$('authScreen').hidden=true;$('app').hidden=false;$('userEmail').textContent=user.email||'';loadThemePreference(user);loadUiPreferences(user);setupNavigation()}
 function showLogin(){ $('authScreen').hidden=false;$('app').hidden=true; }
 async function loadItems(){
  const {data,error}=await client.from('transactions').select('*').order('date',{ascending:false}).order('created_at',{ascending:false});
@@ -502,6 +519,43 @@ $('txForm').addEventListener('submit',async e=>{
  finally{button.disabled=false;button.textContent='+ Salvar movimentação'}
 });
 $('txRows').addEventListener('click',async e=>{const b=e.target.closest('button[data-id]');if(!b)return;if(confirm('Excluir esta movimentação?')){b.disabled=true;const {error}=await client.from('transactions').delete().eq('id',b.dataset.id);if(error){alert('Não foi possível excluir: '+error.message);b.disabled=false;return}await loadItems()}});
+
+const DEFAULT_NAV_ICONS={dashboard:'▦',transactions:'⇄',debts:'▤',investments:'↗',goals:'◎',planning:'▦',settings:'⚙'};
+const EMOJI_NAV_ICONS={dashboard:'📊',transactions:'🔄',debts:'📑',investments:'📈',goals:'🎯',planning:'🗓️',settings:'⚙️'};
+const MINIMAL_NAV_ICONS={dashboard:'□',transactions:'↔',debts:'−',investments:'↗',goals:'○',planning:'▦',settings:'⚙'};
+function applyUiPreferences(prefs={}){
+ const iconStyle=['symbols','emoji','minimal'].includes(prefs.iconStyle)?prefs.iconStyle:'symbols';
+ const cardStyle=['standard','accent','flat'].includes(prefs.cardStyle)?prefs.cardStyle:'standard';
+ const tableStyle=['standard','striped','compact'].includes(prefs.tableStyle)?prefs.tableStyle:'standard';
+ document.documentElement.dataset.iconStyle=iconStyle;
+ document.documentElement.dataset.cardStyle=cardStyle;
+ document.documentElement.dataset.tableStyle=tableStyle;
+ const icons=iconStyle==='emoji'?EMOJI_NAV_ICONS:iconStyle==='minimal'?MINIMAL_NAV_ICONS:DEFAULT_NAV_ICONS;
+ document.querySelectorAll('.nav-icon[data-icon-key]').forEach(el=>{el.textContent=icons[el.dataset.iconKey]||'•'});
+ if($('iconStyle'))$('iconStyle').value=iconStyle;
+ if($('cardStyle'))$('cardStyle').value=cardStyle;
+ if($('tableStyle'))$('tableStyle').value=tableStyle;
+}
+function loadUiPreferences(user){
+ applyUiPreferences(user?.user_metadata?.rfinance_ui_preferences||{});
+}
+async function saveUiPreferences(){
+ const prefs={iconStyle:$('iconStyle').value,cardStyle:$('cardStyle').value,tableStyle:$('tableStyle').value};
+ applyUiPreferences(prefs);
+ $('uiPreferencesStatus').textContent='Salvando personalização...';
+ try{
+  const {data,error}=await client.auth.updateUser({data:{rfinance_ui_preferences:prefs}});
+  if(error)throw error;
+  if(data?.user)session={...session,user:data.user};
+  $('uiPreferencesStatus').textContent='Personalização salva na sua conta com sucesso.';
+ }catch(err){
+  $('uiPreferencesStatus').textContent='Não foi possível salvar: '+err.message;
+ }
+}
+$('saveUiPreferences').addEventListener('click',async()=>{
+ const b=$('saveUiPreferences');b.disabled=true;b.textContent='Salvando...';
+ try{await saveUiPreferences()}finally{b.disabled=false;b.textContent='Salvar personalização'}
+});
 function setTheme(t){const allowed=['dark','graphite','forest','light'];const theme=allowed.includes(t)?t:'dark';document.documentElement.dataset.theme=theme;localStorage.setItem(THEME,theme);if($('themeChoice'))$('themeChoice').value=theme}
 async function saveThemePreference(theme){
  setTheme(theme);$('themeStatus').textContent='Salvando preferência...';
