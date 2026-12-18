@@ -55,6 +55,18 @@
 :root[data-theme="graphite"]{color-scheme:dark;--bg:#111315;--panel:#1b1f22;--panel2:#252b30;--text:#edf1f3;--muted:#a0abb2;--line:#343d43;--green:#55d6a0;--red:#ff7d86;--blue:#8bb6ff}
 :root[data-theme="forest"]{color-scheme:dark;--bg:#0d1916;--panel:#14251f;--panel2:#1c342a;--text:#e6f4ec;--muted:#9bb8a8;--line:#294638;--green:#63d69a;--red:#ff8585;--blue:#7bc9a0}
 .theme-preview{display:flex;gap:10px;margin-top:16px}.theme-swatch{width:42px;height:28px;border-radius:8px;border:1px solid var(--line)}.swatch-dark{background:linear-gradient(135deg,#0b1220 50%,#3978ed 50%)}.swatch-graphite{background:linear-gradient(135deg,#111315 50%,#8bb6ff 50%)}.swatch-forest{background:linear-gradient(135deg,#0d1916 50%,#63d69a 50%)}.swatch-light{background:linear-gradient(135deg,#f3f6fb 50%,#356edb 50%)}
+.dashboard-insights{display:grid;grid-template-columns:1.25fr .85fr 1fr;gap:14px;margin:18px 0}
+.monthly-trend{height:150px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;align-items:end;padding:12px 4px 0}
+.trend-month{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
+.trend-bars{height:118px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:4px;border-bottom:1px solid var(--line)}
+.trend-bars span{width:min(28%,16px);min-height:0;border-radius:5px 5px 0 0}
+.trend-income{background:var(--green)}.trend-expense{background:var(--red)}
+.trend-month small{color:var(--muted);font-size:11px;text-transform:capitalize}
+.dashboard-detail{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}
+.dashboard-detail span,.dashboard-goal small{color:var(--muted)}
+.dashboard-goal{margin:12px 0}.dashboard-goal .goal-progress{margin:7px 0 5px;height:8px}
+@media(max-width:1000px){.dashboard-insights{grid-template-columns:1fr 1fr}.dashboard-insights>.card:first-child{grid-column:1/-1}}
+@media(max-width:560px){.dashboard-insights{grid-template-columns:1fr}.dashboard-insights>.card:first-child{grid-column:auto}.monthly-trend{gap:5px}}
 /* Personalização de ícones, cartões e tabelas */
 .customization-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
 :root[data-card-style="accent"] .card{box-shadow:inset 3px 0 0 var(--blue)}
@@ -89,6 +101,11 @@
 <div class="card"><div class="metric-label">Receitas do mês</div><div class="metric green" id="income">R$ 0,00</div><div class="metric-note">Entradas registradas</div></div>
 <div class="card"><div class="metric-label">Despesas do mês</div><div class="metric red" id="expense">R$ 0,00</div><div class="metric-note">Saídas registradas</div></div>
 <div class="card"><div class="metric-label">Investimentos no mês</div><div class="metric" id="investments">R$ 0,00</div><div class="metric-note">Aportes registrados</div></div>
+</section>
+<section class="dashboard-insights page-view" data-view="dashboard" aria-label="Indicadores detalhados">
+ <div class="card"><h3>Evolução dos últimos 6 meses</h3><div id="monthlyTrend" class="monthly-trend"><div class="empty">Carregando indicadores...</div></div><p class="notice">Comparativo de receitas e despesas registradas.</p></div>
+ <div class="card"><h3>Patrimônio acompanhado</h3><div class="metric" id="dashboardNetWorth">R$ 0,00</div><p class="notice">Saldo das movimentações + valor atual da carteira.</p><div class="dashboard-detail"><span>Carteira de investimentos</span><strong id="dashboardPortfolio">R$ 0,00</strong></div><div class="dashboard-detail"><span>Resultado da carteira</span><strong id="dashboardPortfolioResult">R$ 0,00</strong></div></div>
+ <div class="card"><h3>Metas em andamento</h3><div id="dashboardGoals"><div class="empty">Nenhuma meta cadastrada.</div></div></div>
 </section>
 <section class="section">
 <div class="card"><h3>Adicionar movimentação</h3><form id="txForm"><div class="form-grid">
@@ -222,7 +239,7 @@ $('date').value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),
 function setupNavigation(){
  if($('app').dataset.navigationReady==='true')return;
  $('app').dataset.navigationReady='true';
- const dashboardNodes=[document.querySelector('.intro'),document.querySelector('.grid'),document.querySelector('.section')];
+ const dashboardNodes=[document.querySelector('.intro'),document.querySelector('.grid'),document.querySelector('.dashboard-insights'),document.querySelector('.section')];
  dashboardNodes.forEach(node=>{if(node)node.classList.add('page-view');if(node)node.dataset.view='dashboard'});
  const tx=document.querySelector('.transactions:not(#debtSection)');
  if(tx){tx.classList.add('page-view');tx.dataset.view='transactions'}
@@ -277,6 +294,22 @@ function render(){
  const cats={};month.filter(x=>x.type==='expense').forEach(x=>cats[x.category]=(cats[x.category]||0)+x.amount);
  const entries=Object.entries(cats).sort((a,b)=>b[1]-a[1]), max=Math.max(1,...entries.map(x=>x[1]));
  $('categoryBars').innerHTML=entries.length?entries.map(([name,val])=>'<div class="bar-row"><span>'+esc(name)+'</span><div class="track"><div class="fill" style="width:'+(val/max*100)+'%"></div></div><strong>'+money(val)+'</strong></div>').join(''):'<div class="empty">Nenhuma despesa neste mês.</div>';
+ renderDashboardInsights();
+}
+function renderDashboardInsights(){
+ const monthKeys=[];
+ for(let offset=5;offset>=0;offset--){const d=new Date(today.getFullYear(),today.getMonth()-offset,1);monthKeys.push({key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','')})}
+ const totals=monthKeys.map(m=>{const rows=items.filter(x=>String(x.date||'').slice(0,7)===m.key);return {...m,income:rows.filter(x=>x.type==='income').reduce((n,x)=>n+x.amount,0),expense:rows.filter(x=>x.type==='expense').reduce((n,x)=>n+x.amount,0)}});
+ const max=Math.max(1,...totals.flatMap(x=>[x.income,x.expense]));
+ $('monthlyTrend').innerHTML=totals.map(x=>'<div class="trend-month"><div class="trend-bars"><span class="trend-income" title="Receitas: '+money(x.income)+'" style="height:'+Math.max(x.income?4:0,x.income/max*100)+'%"></span><span class="trend-expense" title="Despesas: '+money(x.expense)+'" style="height:'+Math.max(x.expense?4:0,x.expense/max*100)+'%"></span></div><small>'+esc(x.label)+'</small></div>').join('');
+ const portfolio=(investments||[]).reduce((n,x)=>n+(Number(x.current_value)||0),0);
+ const invested=(investments||[]).reduce((n,x)=>n+(Number(x.invested_amount)||0),0);
+ const balance=items.reduce((n,x)=>n+(x.type==='income'?x.amount:-x.amount),0);
+ $('dashboardNetWorth').textContent=money(balance+portfolio);
+ $('dashboardPortfolio').textContent=money(portfolio);
+ const result=portfolio-invested;$('dashboardPortfolioResult').textContent=(result>0?'+ ':result<0?'− ':'')+money(Math.abs(result));
+ const goals=financialGoals||[];
+ $('dashboardGoals').innerHTML=goals.length?goals.slice(0,3).map(g=>{const pct=g.target_amount>0?Math.min(100,Math.max(0,g.current_amount/g.target_amount*100)):0;return '<div class="dashboard-goal"><div class="dashboard-detail"><span>'+esc(g.name)+'</span><strong>'+pct.toLocaleString('pt-BR',{maximumFractionDigits:0})+'%</strong></div><div class="goal-progress"><span style="width:'+pct+'%"></span></div><small>'+money(g.current_amount)+' de '+money(g.target_amount)+'</small></div>'}).join(''):'<div class="empty">Nenhuma meta cadastrada.</div>';
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 let debts=[];
@@ -365,6 +398,7 @@ function renderInvestments(){
  $('investmentResult').textContent=(result>0?'+ ':result<0?'− ':'')+money(Math.abs(result));
  $('investmentResult').className=result>0?'green':result<0?'red':'';
  $('investmentReturn').textContent=rate.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:2})+'% de resultado';
+ renderDashboardInsights();
  $('investmentRows').innerHTML=investments.map(x=>{const delta=x.current_value-x.invested_amount;return '<tr><td><div class="desc">'+esc(x.name)+'</div><div class="sub">'+(x.application_date?new Date(x.application_date+'T12:00:00').toLocaleDateString('pt-BR'):'')+'</div></td><td>'+esc(x.investment_type)+'</td><td>'+esc(x.institution||'—')+'</td><td class="amount">'+money(x.invested_amount)+'</td><td class="amount">'+money(x.current_value)+'</td><td class="amount '+(delta>0?'green':delta<0?'red':'')+'">'+(delta>0?'+ ':delta<0?'− ':'')+money(Math.abs(delta))+'</td><td><button class="delete" data-investment-id="'+x.id+'" aria-label="Excluir investimento">×</button></td></tr>'}).join('');
  $('investmentEmpty').style.display=investments.length?'none':'block';
 }
@@ -407,6 +441,7 @@ function renderGoals(){
   return '<article class="card goal-card"><h3>'+esc(x.name)+'</h3><div class="goal-description">'+esc(x.description||'Meta financeira')+'</div><div class="goal-progress" role="progressbar" aria-valuenow="'+Math.round(width)+'" aria-valuemin="0" aria-valuemax="100"><span style="width:'+width+'%"></span></div><div class="goal-meta"><strong class="'+(percent>=100?'goal-complete':'')+'">'+percent.toLocaleString('pt-BR',{maximumFractionDigits:1})+'% concluído</strong><span>'+money(x.current_amount)+' / '+money(x.target_amount)+'</span></div><div class="goal-meta" style="margin-top:7px"><span>Prazo: '+deadline+'</span><span>Faltam '+money(Math.max(0,x.target_amount-x.current_amount))+'</span></div><div class="goal-actions"><button class="btn" type="button" data-goal-edit="'+x.id+'">Editar</button><button class="btn" type="button" data-goal-delete="'+x.id+'">Excluir</button></div></article>';
  }).join('');
  $('goalEmpty').hidden=financialGoals.length>0;
+ renderDashboardInsights();
 }
 function resetGoalForm(){
  editingGoalId=null;$('goalForm').reset();$('goalCurrent').value='0';
