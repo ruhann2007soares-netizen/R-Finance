@@ -57,6 +57,7 @@
 .theme-preview{display:flex;gap:10px;margin-top:16px}.theme-swatch{width:42px;height:28px;border-radius:8px;border:1px solid var(--line)}.swatch-dark{background:linear-gradient(135deg,#0b1220 50%,#3978ed 50%)}.swatch-graphite{background:linear-gradient(135deg,#111315 50%,#8bb6ff 50%)}.swatch-forest{background:linear-gradient(135deg,#0d1916 50%,#63d69a 50%)}.swatch-light{background:linear-gradient(135deg,#f3f6fb 50%,#356edb 50%)}
 .dashboard-insights{display:grid;grid-template-columns:1.25fr .85fr 1fr;gap:14px;margin:18px 0}
 .monthly-trend{height:150px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;align-items:end;padding:12px 4px 0}
+ .dashboard-chart-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.dashboard-chart-heading h3{margin:0 0 10px;font-size:16px}.dashboard-period-field{width:145px;flex:0 0 145px;gap:4px}.dashboard-period-field label{font-size:11px;color:var(--muted)}.dashboard-period-field select{padding:8px 9px;font-size:12px}@media(max-width:420px){.dashboard-chart-heading{flex-direction:column}.dashboard-period-field{width:100%;flex-basis:auto}}
 .trend-month{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
 .trend-bars{height:118px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:4px;border-bottom:1px solid var(--line)}
 .trend-bars span{width:min(28%,16px);min-height:0;border-radius:5px 5px 0 0}
@@ -103,7 +104,7 @@
 <div class="card"><div class="metric-label">Investimentos no mês</div><div class="metric" id="investments">R$ 0,00</div><div class="metric-note">Aportes registrados</div></div>
 </section>
 <section class="dashboard-insights page-view" data-view="dashboard" aria-label="Indicadores detalhados">
- <div class="card"><h3>Evolução dos últimos 6 meses</h3><div id="monthlyTrend" class="monthly-trend"><div class="empty">Carregando indicadores...</div></div><p class="notice">Comparativo de receitas e despesas registradas.</p></div>
+ <div class="card"><div class="dashboard-chart-heading"><h3 id="dashboardTrendTitle">Evolução financeira</h3><div class="field dashboard-period-field"><label for="dashboardPeriod">Período</label><select id="dashboardPeriod" onchange="renderDashboardInsights()"><option value="1">Mês atual</option><option value="3">Últimos 3 meses</option><option value="6" selected>Últimos 6 meses</option><option value="12">Ano atual</option></select></div></div><div id="monthlyTrend" class="monthly-trend"><div class="empty">Carregando indicadores...</div></div><p class="notice">Comparativo de receitas e despesas registradas.</p></div>
  <div class="card"><h3>Patrimônio acompanhado</h3><div class="metric" id="dashboardNetWorth">R$ 0,00</div><p class="notice">Saldo das movimentações + valor atual da carteira.</p><div class="dashboard-detail"><span>Carteira de investimentos</span><strong id="dashboardPortfolio">R$ 0,00</strong></div><div class="dashboard-detail"><span>Resultado da carteira</span><strong id="dashboardPortfolioResult">R$ 0,00</strong></div></div>
  <div class="card"><h3>Metas em andamento</h3><div id="dashboardGoals"><div class="empty">Nenhuma meta cadastrada.</div></div></div>
 </section>
@@ -297,10 +298,14 @@ function render(){
  renderDashboardInsights();
 }
 function renderDashboardInsights(){
+ const period=Number($('dashboardPeriod')?.value)||6;
  const monthKeys=[];
- for(let offset=5;offset>=0;offset--){const d=new Date(today.getFullYear(),today.getMonth()-offset,1);monthKeys.push({key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','')})}
+ const startMonth=period===12?0:today.getMonth()-period+1;
+ for(let month=startMonth;month<=today.getMonth();month++){const d=new Date(today.getFullYear(),month,1);monthKeys.push({key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:d.toLocaleDateString('pt-BR',{month:period===1?'long':'short'}).replace('.','')})}
  const totals=monthKeys.map(m=>{const rows=items.filter(x=>String(x.date||'').slice(0,7)===m.key);return {...m,income:rows.filter(x=>x.type==='income').reduce((n,x)=>n+x.amount,0),expense:rows.filter(x=>x.type==='expense').reduce((n,x)=>n+x.amount,0)}});
  const max=Math.max(1,...totals.flatMap(x=>[x.income,x.expense]));
+ $('dashboardTrendTitle').textContent=period===1?'Movimentações do mês atual':period===12?'Evolução do ano atual':'Evolução dos últimos '+period+' meses';
+ $('monthlyTrend').style.gridTemplateColumns='repeat('+totals.length+',minmax(0,1fr))';
  $('monthlyTrend').innerHTML=totals.map(x=>'<div class="trend-month"><div class="trend-bars"><span class="trend-income" title="Receitas: '+money(x.income)+'" style="height:'+Math.max(x.income?4:0,x.income/max*100)+'%"></span><span class="trend-expense" title="Despesas: '+money(x.expense)+'" style="height:'+Math.max(x.expense?4:0,x.expense/max*100)+'%"></span></div><small>'+esc(x.label)+'</small></div>').join('');
  const portfolio=(investments||[]).reduce((n,x)=>n+(Number(x.current_value)||0),0);
  const invested=(investments||[]).reduce((n,x)=>n+(Number(x.invested_amount)||0),0);
