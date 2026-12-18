@@ -44,6 +44,10 @@
 }
 @media(min-width:821px){.sidebar-backdrop{display:none!important}}
 
+
+/* Carteira de investimentos */
+.investment-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}.investment-summary .card{padding:14px}.investment-summary strong{display:block;font-size:20px;margin-top:7px}.investment-form{margin-bottom:16px}.investment-table{min-width:760px}
+@media(max-width:560px){.investment-summary{grid-template-columns:1fr}.investment-table{min-width:700px}}
 </style></head>
 <body>
 <section class="auth-screen" id="authScreen"><div class="auth-card"><div class="brand"><div class="logo">R</div><div><h1>R.Finance</h1><p>Seu controle financeiro pessoal</p></div></div><h2 style="margin-top:24px">Acesse sua conta</h2><p>Entre ou crie sua conta para manter seus dados sincronizados entre seus dispositivos.</p><form id="authForm"><div class="field"><label for="authEmail">E-mail</label><input id="authEmail" type="email" autocomplete="email" placeholder="seu@email.com" required></div><div class="field"><label for="authPassword">Senha</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Mínimo de 6 caracteres" required></div><button class="btn primary" id="loginBtn" type="submit">Entrar</button></form><div class="auth-actions"><button class="btn" id="signupBtn" type="button">Criar conta</button></div><div class="auth-message" id="authMessage" role="status"></div></div></section>
@@ -114,7 +118,27 @@
 <div class="table-wrap"><table class="debt-table"><thead><tr><th>Dívida</th><th>Saldo</th><th>Desconto</th><th>Para quitar</th><th>Parcelas</th><th>Vencimento</th><th></th></tr></thead><tbody id="debtRows"></tbody></table><div id="debtEmpty" class="empty">Nenhuma dívida cadastrada.</div></div>
 <p class="notice">Cada dívida fica vinculada à sua conta. Somente você poderá visualizar e gerenciar seus registros.</p>
 </section>
-<section class="card page-view placeholder-page" data-view="investments" hidden><div class="placeholder-inner"><div class="placeholder-icon">↗</div><h3>Investimentos</h3><p>Em breve você poderá acompanhar seus aportes, renda fixa, ações e evolução do patrimônio nesta área.</p></div></section>
+<section class="page-view" data-view="investments" hidden>
+<div class="page-heading"><h2>Minha carteira</h2><p>Registre suas aplicações e acompanhe o patrimônio investido.</p></div>
+<div class="investment-summary">
+ <div class="card"><div class="metric-label">Total aplicado</div><strong id="investmentTotal">R$ 0,00</strong></div>
+ <div class="card"><div class="metric-label">Valor atual</div><strong id="investmentCurrent">R$ 0,00</strong></div>
+ <div class="card"><div class="metric-label">Resultado</div><strong id="investmentResult">R$ 0,00</strong><div class="metric-note" id="investmentReturn">0,0%</div></div>
+</div>
+<div class="card investment-form"><h3 style="margin-top:0">+ Nova aplicação</h3>
+<form id="investmentForm"><div class="form-grid">
+ <div class="field"><label for="investmentName">Nome do investimento</label><input id="investmentName" maxlength="90" placeholder="Ex.: CDB liquidez diária" required></div>
+ <div class="field"><label for="investmentType">Tipo</label><select id="investmentType"><option value="Renda fixa">Renda fixa</option><option value="Tesouro Direto">Tesouro Direto</option><option value="Ações">Ações</option><option value="Fundos imobiliários">Fundos imobiliários</option><option value="Fundos">Fundos</option><option value="Criptomoedas">Criptomoedas</option><option value="Outro">Outro</option></select></div>
+ <div class="field"><label for="investmentInstitution">Instituição financeira</label><input id="investmentInstitution" maxlength="90" placeholder="Ex.: Banco ou corretora"></div>
+ <div class="field"><label for="investmentAmount">Valor aplicado (R$)</label><input id="investmentAmount" type="number" min="0.01" step="0.01" placeholder="0,00" required></div>
+ <div class="field"><label for="investmentValue">Valor atual (R$)</label><input id="investmentValue" type="number" min="0" step="0.01" placeholder="Se igual ao aplicado, repita o valor" required></div>
+ <div class="field"><label for="investmentDate">Data da aplicação</label><input id="investmentDate" type="date" required></div>
+ <div class="field full"><label for="investmentNotes">Observações (opcional)</label><input id="investmentNotes" maxlength="300" placeholder="Taxa, vencimento ou detalhes"></div>
+</div><button class="btn primary submit" type="submit">+ Salvar investimento</button></form>
+</div>
+<div class="card"><h3 style="margin-top:0">Aplicações cadastradas</h3><div class="table-wrap"><table class="investment-table"><thead><tr><th>Investimento</th><th>Tipo</th><th>Instituição</th><th>Aplicado</th><th>Valor atual</th><th>Resultado</th><th></th></tr></thead><tbody id="investmentRows"></tbody></table><div id="investmentEmpty" class="empty">Nenhum investimento cadastrado.</div></div>
+<p class="notice">Os valores são informados por você. O R.Finance não consulta cotações ou rentabilidade automaticamente.</p></div>
+</section>
 <section class="card page-view placeholder-page" data-view="goals" hidden><div class="placeholder-inner"><div class="placeholder-icon">◎</div><h3>Metas financeiras</h3><p>Área reservada para suas metas de reserva de emergência, imóveis, automóveis e independência financeira.</p></div></section>
 <section class="card page-view placeholder-page" data-view="planning" hidden><div class="placeholder-inner"><div class="placeholder-icon">▦</div><h3>Planejamento</h3><p>Em breve: orçamento mensal, projeções e acompanhamento do seu plano financeiro.</p></div></section>
 <section class="card page-view placeholder-page" data-view="settings" hidden><div class="placeholder-inner"><div class="placeholder-icon">⚙</div><h3>Configurações</h3><p>Preferências da conta e aparência. Use o botão de tema no cabeçalho para alternar entre os modos claro e escuro.</p></div></section>
@@ -261,6 +285,45 @@ $('debtRows').addEventListener('click',async e=>{
  const {error}=await client.from('debts').delete().eq('id',b.dataset.debtId);
  if(error){alert('Não foi possível excluir: '+error.message);b.disabled=false;return}await loadDebts();
 });
+
+let investments=[];
+async function loadInvestments(){
+ const {data,error}=await client.from('investments').select('*').order('application_date',{ascending:false}).order('created_at',{ascending:false});
+ if(error)throw error;
+ investments=(data||[]).map(x=>({...x,invested_amount:Number(x.invested_amount)||0,current_value:Number(x.current_value)||0}));
+ renderInvestments();
+}
+function renderInvestments(){
+ const invested=investments.reduce((n,x)=>n+x.invested_amount,0);
+ const current=investments.reduce((n,x)=>n+x.current_value,0);
+ const result=current-invested,rate=invested?result/invested*100:0;
+ $('investmentTotal').textContent=money(invested);
+ $('investmentCurrent').textContent=money(current);
+ $('investmentResult').textContent=(result>0?'+ ':result<0?'− ':'')+money(Math.abs(result));
+ $('investmentResult').className=result>0?'green':result<0?'red':'';
+ $('investmentReturn').textContent=rate.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:2})+'% de resultado';
+ $('investmentRows').innerHTML=investments.map(x=>{const delta=x.current_value-x.invested_amount;return '<tr><td><div class="desc">'+esc(x.name)+'</div><div class="sub">'+(x.application_date?new Date(x.application_date+'T12:00:00').toLocaleDateString('pt-BR'):'')+'</div></td><td>'+esc(x.investment_type)+'</td><td>'+esc(x.institution||'—')+'</td><td class="amount">'+money(x.invested_amount)+'</td><td class="amount">'+money(x.current_value)+'</td><td class="amount '+(delta>0?'green':delta<0?'red':'')+'">'+(delta>0?'+ ':delta<0?'− ':'')+money(Math.abs(delta))+'</td><td><button class="delete" data-investment-id="'+x.id+'" aria-label="Excluir investimento">×</button></td></tr>'}).join('');
+ $('investmentEmpty').style.display=investments.length?'none':'block';
+}
+$('investmentDate').value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
+$('investmentForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const invested=Number($('investmentAmount').value),current=Number($('investmentValue').value);
+ if(!Number.isFinite(invested)||invested<=0||!Number.isFinite(current)||current<0){alert('Confira os valores informados.');return}
+ const row={user_id:session.user.id,name:$('investmentName').value.trim(),investment_type:$('investmentType').value,institution:$('investmentInstitution').value.trim()||null,invested_amount:invested,current_value:current,application_date:$('investmentDate').value,notes:$('investmentNotes').value.trim()||null};
+ const b=e.submitter;b.disabled=true;b.textContent='Salvando...';
+ try{const {error}=await client.from('investments').insert(row);if(error)throw error;await loadInvestments();e.target.reset();$('investmentDate').value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-')}
+ catch(err){alert('Não foi possível salvar o investimento: '+err.message)}
+ finally{b.disabled=false;b.textContent='+ Salvar investimento'}
+});
+$('investmentRows').addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-investment-id]');if(!b)return;
+ if(!confirm('Excluir este investimento?'))return;
+ b.disabled=true;const {error}=await client.from('investments').delete().eq('id',b.dataset.investmentId);
+ if(error){alert('Não foi possível excluir: '+error.message);b.disabled=false;return}
+ await loadInvestments();
+});
+
 $('authForm').addEventListener('submit',async e=>{
  e.preventDefault();const email=$('authEmail').value.trim(),password=$('authPassword').value;
  $('loginBtn').disabled=true;message('Entrando...');
@@ -292,7 +355,7 @@ client.auth.onAuthStateChange(async(_event,newSession)=>{
  session=newSession;
  if(!session){showLogin();return}
  showApp(session.user);loadDebtPlanPreferences(session.user);
- try{await migrateLocalItems();await loadItems();await loadDebts()}
+ try{await migrateLocalItems();await loadItems();await loadDebts();await loadInvestments()}
  catch(err){alert('Erro ao carregar seus dados: '+err.message)}
 });
 (async()=>{const {data,error}=await client.auth.getSession();if(error){message(error.message);return}session=data.session;if(session){showApp(session.user);loadDebtPlanPreferences(session.user);try{await migrateLocalItems();await loadItems();await loadDebts()}catch(err){alert('Erro ao carregar seus dados: '+err.message)}}else showLogin()})();
