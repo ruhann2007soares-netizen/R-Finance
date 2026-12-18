@@ -148,7 +148,7 @@
 <div class="field"><label for="debtInstallments">Parcelas restantes</label><input id="debtInstallments" type="number" min="0" step="1" value="0"></div>
 <div class="field"><label for="debtDue">Próximo vencimento</label><input id="debtDue" type="date"></div>
 <div class="field"><label for="debtPaid">Valor já pago (R$)</label><input id="debtPaid" type="number" min="0" step="0.01" value="0"></div>
-</div><button class="btn primary submit" type="submit">+ Cadastrar dívida</button></form>
+</div><button class="btn primary submit" id="debtSubmit" type="submit">+ Cadastrar dívida</button><button class="btn submit" id="debtCancelEdit" type="button" hidden>Cancelar edição</button></form>
 <div class="table-wrap"><table class="debt-table"><thead><tr><th>Dívida</th><th>Saldo</th><th>Desconto</th><th>Para quitar</th><th>Parcelas</th><th>Vencimento</th><th></th></tr></thead><tbody id="debtRows"></tbody></table><div id="debtEmpty" class="empty">Nenhuma dívida cadastrada.</div></div>
 <p class="notice">Cada dívida fica vinculada à sua conta. Somente você poderá visualizar e gerenciar seus registros.</p>
 </section>
@@ -328,7 +328,7 @@ function renderDebts(){
  const total=debts.reduce((s,d)=>s+d.current_balance,0);
  const payoff=debts.reduce((s,d)=>s+Math.max(0,d.current_balance-d.discount),0);
  $('debtCount').textContent=String(debts.length);$('debtTotal').textContent=money(total);$('debtPayoff').textContent=money(payoff);
- $('debtRows').innerHTML=debts.map(d=>'<tr><td><div class="desc">'+esc(d.name)+'</div><div class="sub">'+esc(d.kind||'Outra')+'</div></td><td class="amount">'+money(d.current_balance)+'</td><td>'+money(d.discount)+'</td><td class="amount green">'+money(Math.max(0,d.current_balance-d.discount))+'</td><td>'+d.installments_remaining+'</td><td>'+(d.next_due?new Date(d.next_due+'T12:00:00').toLocaleDateString('pt-BR'):'—')+'</td><td><button class="delete" data-debt-id="'+d.id+'" aria-label="Excluir dívida">×</button></td></tr>').join('');
+ $('debtRows').innerHTML=debts.map(d=>'<tr><td><div class="desc">'+esc(d.name)+'</div><div class="sub">'+esc(d.kind||'Outra')+'</div></td><td class="amount">'+money(d.current_balance)+'</td><td>'+money(d.discount)+'</td><td class="amount green">'+money(Math.max(0,d.current_balance-d.discount))+'</td><td>'+d.installments_remaining+'</td><td>'+(d.next_due?new Date(d.next_due+'T12:00:00').toLocaleDateString('pt-BR'):'—')+'</td><td><button class="btn" type="button" data-debt-edit="'+d.id+'">Editar</button> <button class="delete" data-debt-id="'+d.id+'" aria-label="Excluir dívida">×</button></td></tr>').join('');
  $('debtEmpty').style.display=debts.length?'none':'block';
  renderDebtPlan();
 }
@@ -371,19 +371,34 @@ function loadDebtPlanPreferences(user){
  $('debtStrategy').value=['smallest','due','largest'].includes(meta.rfinance_debt_strategy)?meta.rfinance_debt_strategy:'smallest';
  renderDebtPlan();
 }
+let editingDebtId=null;
+function resetDebtForm(){
+ editingDebtId=null;$('debtForm').reset();$('debtDiscount').value='0';$('debtInstallments').value='0';$('debtPaid').value='0';
+ $('debtSubmit').textContent='+ Cadastrar dívida';$('debtCancelEdit').hidden=true;
+}
+$('debtCancelEdit').addEventListener('click',resetDebtForm);
 $('debtForm').addEventListener('submit',async e=>{
  e.preventDefault();const balance=Number($('debtBalance').value),discount=Number($('debtDiscount').value)||0,paid=Number($('debtPaid').value)||0,installments=Number($('debtInstallments').value)||0;
  if(!Number.isFinite(balance)||balance<=0||discount<0||paid<0||installments<0){alert('Confira os valores informados.');return}
  if(discount>balance){alert('O desconto não pode ser maior que o saldo atual.');return}
  const row={user_id:session.user.id,name:$('debtName').value.trim(),kind:$('debtKind').value,current_balance:balance,discount,installments_remaining:installments,next_due:$('debtDue').value||null,paid_amount:paid};
- const button=e.submitter;button.disabled=true;button.textContent='Salvando...';
- try{const {error}=await client.from('debts').insert(row);if(error)throw error;await loadDebts();e.target.reset();$('debtDiscount').value='0';$('debtInstallments').value='0';$('debtPaid').value='0'}
- catch(err){alert('Não foi possível cadastrar a dívida: '+err.message)}
- finally{button.disabled=false;button.textContent='+ Cadastrar dívida'}
+ const button=$('debtSubmit');button.disabled=true;button.textContent='Salvando...';
+ try{
+  const query=editingDebtId?client.from('debts').update(row).eq('id',editingDebtId).eq('user_id',session.user.id):client.from('debts').insert(row);
+  const {error}=await query;if(error)throw error;await loadDebts();resetDebtForm();
+ }catch(err){alert('Não foi possível salvar a dívida: '+err.message)}
+ finally{button.disabled=false;button.textContent=editingDebtId?'Salvar alterações':'+ Cadastrar dívida'}
 });
 $('debtRows').addEventListener('click',async e=>{
+ const edit=e.target.closest('button[data-debt-edit]');
+ if(edit){
+  const d=debts.find(x=>String(x.id)===edit.dataset.debtEdit);if(!d)return;
+  editingDebtId=d.id;$('debtName').value=d.name;$('debtKind').value=d.kind||'Outra';$('debtBalance').value=d.current_balance;
+  $('debtDiscount').value=d.discount;$('debtInstallments').value=d.installments_remaining;$('debtDue').value=d.next_due||'';$('debtPaid').value=d.paid_amount;
+  $('debtSubmit').textContent='Salvar alterações';$('debtCancelEdit').hidden=false;$('debtForm').scrollIntoView({behavior:'smooth',block:'start'});return;
+ }
  const b=e.target.closest('button[data-debt-id]');if(!b)return;if(!confirm('Excluir esta dívida?'))return;b.disabled=true;
- const {error}=await client.from('debts').delete().eq('id',b.dataset.debtId);
+ const {error}=await client.from('debts').delete().eq('id',b.dataset.debtId).eq('user_id',session.user.id);
  if(error){alert('Não foi possível excluir: '+error.message);b.disabled=false;return}await loadDebts();
 });
 
