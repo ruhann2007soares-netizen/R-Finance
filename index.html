@@ -48,7 +48,7 @@
 /* Carteira de investimentos */
 .investment-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}.investment-summary .card{padding:14px}.investment-summary strong{display:block;font-size:20px;margin-top:7px}.investment-form{margin-bottom:16px}.investment-table{min-width:760px}
 @media(max-width:560px){.investment-summary{grid-template-columns:1fr}.investment-table{min-width:700px}}
-/* Metas financeiras */\n.goal-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}.goal-summary .card{padding:14px}.goal-summary strong{display:block;font-size:20px;margin-top:7px}.goal-form{margin-bottom:16px}.goal-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.goal-card h3{margin:0 0 6px}.goal-card .goal-description{color:var(--muted);font-size:12px;line-height:1.5;min-height:18px}.goal-progress{height:10px;background:var(--panel2);border-radius:99px;overflow:hidden;margin:14px 0 8px}.goal-progress span{display:block;height:100%;background:var(--blue);border-radius:99px}.goal-meta{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px}.goal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}.goal-actions .btn{padding:7px 10px;font-size:12px}.goal-complete{color:var(--green)}@media(max-width:560px){.goal-summary{grid-template-columns:1fr}.goal-list{grid-template-columns:1fr}}\n</style></head>
+/* Metas financeiras */\n.goal-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}.goal-summary .card{padding:14px}.goal-summary strong{display:block;font-size:20px;margin-top:7px}.goal-form{margin-bottom:16px}.goal-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.goal-card h3{margin:0 0 6px}.goal-card .goal-description{color:var(--muted);font-size:12px;line-height:1.5;min-height:18px}.goal-progress{height:10px;background:var(--panel2);border-radius:99px;overflow:hidden;margin:14px 0 8px}.goal-progress span{display:block;height:100%;background:var(--blue);border-radius:99px}.goal-meta{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px}.goal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}.goal-actions .btn{padding:7px 10px;font-size:12px}.goal-complete{color:var(--green)}@media(max-width:560px){.goal-summary{grid-template-columns:1fr}.goal-list{grid-template-columns:1fr}}\n/* Planejamento financeiro */\n.planning-controls,.planning-limits{margin-bottom:16px}.planning-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.planning-summary .card{padding:14px}.planning-summary strong{display:block;font-size:20px;margin-top:7px}.planning-category-row{display:grid;grid-template-columns:minmax(120px,1fr) minmax(110px,180px);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.planning-category-row:last-child{border-bottom:0}.planning-category-row label{font-size:13px;font-weight:650}.planning-progress-row{display:grid;grid-template-columns:minmax(100px,150px) 1fr auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:12px}.planning-progress-row:last-child{border-bottom:0}.planning-track{height:9px;background:var(--panel2);border-radius:99px;overflow:hidden}.planning-track span{display:block;height:100%;background:var(--blue);border-radius:99px}.planning-over{color:var(--red)}@media(max-width:760px){.planning-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.planning-summary{grid-template-columns:1fr}.planning-progress-row{grid-template-columns:1fr auto}.planning-progress-row .planning-track{grid-column:1/-1;grid-row:2}.planning-category-row{grid-template-columns:1fr 120px}}\n</style></head>
 <body>
 <section class="auth-screen" id="authScreen"><div class="auth-card"><div class="brand"><div class="logo">R</div><div><h1>R.Finance</h1><p>Seu controle financeiro pessoal</p></div></div><h2 style="margin-top:24px">Acesse sua conta</h2><p>Entre ou crie sua conta para manter seus dados sincronizados entre seus dispositivos.</p><form id="authForm"><div class="field"><label for="authEmail">E-mail</label><input id="authEmail" type="email" autocomplete="email" placeholder="seu@email.com" required></div><div class="field"><label for="authPassword">Senha</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Mínimo de 6 caracteres" required></div><button class="btn primary" id="loginBtn" type="submit">Entrar</button></form><div class="auth-actions"><button class="btn" id="signupBtn" type="button">Criar conta</button></div><div class="auth-message" id="authMessage" role="status"></div></div></section>
 <main class="app" id="app" hidden>
@@ -160,7 +160,21 @@
 <div class="goal-list" id="goalList"></div>
 <div class="card empty" id="goalEmpty">Nenhuma meta cadastrada. Crie sua primeira meta acima.</div>
 </section>
-<section class="card page-view placeholder-page" data-view="planning" hidden><div class="placeholder-inner"><div class="placeholder-icon">▦</div><h3>Planejamento</h3><p>Em breve: orçamento mensal, projeções e acompanhamento do seu plano financeiro.</p></div></section>
+<section class="page-view" data-view="planning" id="planningView" hidden>
+<div class="page-heading"><h2>Planejamento mensal</h2><p>Defina seu orçamento e acompanhe receitas, despesas e limites por categoria.</p></div>
+<div class="card planning-controls"><div class="form-grid">
+ <div class="field"><label for="planningMonth">Mês de referência</label><input id="planningMonth" type="month"></div>
+ <div class="field"><label for="planningIncomeTarget">Meta de receitas do mês (R$)</label><input id="planningIncomeTarget" type="number" min="0" step="0.01" placeholder="Ex.: 2500"></div>
+</div><button class="btn primary submit" id="savePlanningSettings" type="button">Salvar orçamento</button><p class="notice">Seu orçamento e seus limites ficam salvos na sua conta. As movimentações são usadas para calcular os valores realizados.</p></div>
+<div class="planning-summary">
+ <div class="card"><div class="metric-label">Receitas realizadas</div><strong class="green" id="planningIncome">R$ 0,00</strong><div class="metric-note" id="planningIncomeNote">Meta: R$ 0,00</div></div>
+ <div class="card"><div class="metric-label">Despesas realizadas</div><strong class="red" id="planningExpense">R$ 0,00</strong><div class="metric-note">Total de saídas no mês</div></div>
+ <div class="card"><div class="metric-label">Resultado do mês</div><strong id="planningNet">R$ 0,00</strong><div class="metric-note">Receitas menos despesas</div></div>
+ <div class="card"><div class="metric-label">Saldo projetado</div><strong id="planningProjection">R$ 0,00</strong><div class="metric-note">Meta de receitas menos limites definidos</div></div>
+</div>
+<div class="card planning-limits"><h3 style="margin-top:0">Limites de gastos por categoria</h3><p class="notice">Informe quanto pretende gastar em cada categoria. Deixe zero para não definir um limite.</p><div id="planningCategoryLimits"></div><button class="btn primary submit" id="saveCategoryLimits" type="button">Salvar limites por categoria</button></div>
+<div class="card planning-limits"><h3 style="margin-top:0">Acompanhamento das despesas</h3><div id="planningCategoryProgress"><div class="empty">Nenhuma despesa registrada neste mês.</div></div></div>
+</section>
 <section class="card page-view placeholder-page" data-view="settings" hidden><div class="placeholder-inner"><div class="placeholder-icon">⚙</div><h3>Configurações</h3><p>Preferências da conta e aparência. Use o botão de tema no cabeçalho para alternar entre os modos claro e escuro.</p></div></section>
 <div class="foot">R.Finance · Controle pessoal · Dados protegidos por acesso individual.</div></div>
 </main>
@@ -402,7 +416,55 @@ $('goalList').addEventListener('click',async e=>{
  }
 });
 
-$('authForm').addEventListener('submit',async e=>{
+
+const PLANNING_CATEGORIES=['Moradia','Alimentação','Transporte','Saúde','Educação','Lazer','Salário','Renda extra','Ações','CDB / CDI','Outros'];
+let planningIncomeTarget=0,planningCategoryBudgets={};
+function planningMonthValue(){return $('planningMonth').value||today.toISOString().slice(0,7)}
+function planningMonthItems(){const month=planningMonthValue();return items.filter(x=>String(x.date||'').slice(0,7)===month)}
+function loadPlanningPreferences(user){
+ const meta=user.user_metadata||{};
+ planningIncomeTarget=Math.max(0,Number(meta.rfinance_income_target)||0);
+ planningCategoryBudgets=meta.rfinance_category_budgets&&typeof meta.rfinance_category_budgets==='object'?{...meta.rfinance_category_budgets}:{};
+ $('planningIncomeTarget').value=planningIncomeTarget||'';
+ renderPlanningCategoryInputs();renderPlanning();
+}
+function renderPlanningCategoryInputs(){
+ $('planningCategoryLimits').innerHTML=PLANNING_CATEGORIES.map(name=>'<div class="planning-category-row"><label for="planning-limit-'+esc(name)+'">'+esc(name)+'</label><input id="planning-limit-'+esc(name)+'" type="number" min="0" step="0.01" data-planning-category="'+esc(name)+'" value="'+(Number(planningCategoryBudgets[name])||'')+'" placeholder="R$ 0,00"></div>').join('');
+}
+function renderPlanning(){
+ if(!$('planningIncome'))return;
+ const monthItems=planningMonthItems();
+ const income=monthItems.filter(x=>x.type==='income').reduce((sum,x)=>sum+Number(x.amount||0),0);
+ const expense=monthItems.filter(x=>x.type==='expense').reduce((sum,x)=>sum+Number(x.amount||0),0);
+ const net=income-expense;
+ const plannedExpenses=Object.values(planningCategoryBudgets).reduce((sum,v)=>sum+Math.max(0,Number(v)||0),0);
+ const projection=planningIncomeTarget-plannedExpenses;
+ $('planningIncome').textContent=money(income);$('planningIncomeNote').textContent='Meta: '+money(planningIncomeTarget);
+ $('planningExpense').textContent=money(expense);
+ $('planningNet').textContent=(net>0?'+ ':net<0?'− ':'')+money(Math.abs(net));$('planningNet').className=net>0?'green':net<0?'red':'';
+ $('planningProjection').textContent=(projection>0?'+ ':projection<0?'− ':'')+money(Math.abs(projection));$('planningProjection').className=projection>0?'green':projection<0?'red':'';
+ const actual={};monthItems.filter(x=>x.type==='expense').forEach(x=>actual[x.category]=(actual[x.category]||0)+Number(x.amount||0));
+ const categories=[...new Set([...PLANNING_CATEGORIES,...Object.keys(actual),...Object.keys(planningCategoryBudgets)])];
+ const rows=categories.filter(name=>(actual[name]||0)>0||Number(planningCategoryBudgets[name])>0);
+ $('planningCategoryProgress').innerHTML=rows.length?rows.map(name=>{
+  const spent=actual[name]||0,limit=Math.max(0,Number(planningCategoryBudgets[name])||0),pct=limit>0?spent/limit*100:0;
+  return '<div class="planning-progress-row"><strong>'+esc(name)+'</strong><div class="planning-track"><span style="width:'+Math.min(100,pct)+'%;background:'+(limit>0&&spent>limit?'var(--red)':'var(--blue)')+'"></span></div><span class="'+(limit>0&&spent>limit?'planning-over':'')+'">'+money(spent)+(limit>0?' / '+money(limit):' · sem limite')+'</span></div>';
+ }).join(''):'<div class="empty">Nenhuma despesa ou limite definido neste mês.</div>';
+}
+async function savePlanningSettings(){
+ const incomeTarget=Math.max(0,Number($('planningIncomeTarget').value)||0);
+ const categoryBudgets={};document.querySelectorAll('[data-planning-category]').forEach(input=>{const value=Math.max(0,Number(input.value)||0);if(value>0)categoryBudgets[input.dataset.planningCategory]=value});
+ const data={...(session?.user?.user_metadata||{}),rfinance_income_target:incomeTarget,rfinance_category_budgets:categoryBudgets};
+ const {data:updated,error}=await client.auth.updateUser({data});
+ if(error)throw error;
+ if(updated?.user)session={...session,user:updated.user};
+ planningIncomeTarget=incomeTarget;planningCategoryBudgets=categoryBudgets;renderPlanning();
+}
+$('planningMonth').value=today.toISOString().slice(0,7);
+$('planningMonth').addEventListener('change',renderPlanning);
+$('savePlanningSettings').addEventListener('click',async()=>{const b=$('savePlanningSettings');b.disabled=true;b.textContent='Salvando...';try{await savePlanningSettings();alert('Orçamento salvo com sucesso.')}catch(err){alert('Não foi possível salvar o orçamento: '+err.message)}finally{b.disabled=false;b.textContent='Salvar orçamento'}});
+$('saveCategoryLimits').addEventListener('click',async()=>{const b=$('saveCategoryLimits');b.disabled=true;b.textContent='Salvando...';try{await savePlanningSettings();alert('Limites por categoria salvos com sucesso.')}catch(err){alert('Não foi possível salvar os limites: '+err.message)}finally{b.disabled=false;b.textContent='Salvar limites por categoria'}});
+\n$('authForm').addEventListener('submit',async e=>{
  e.preventDefault();const email=$('authEmail').value.trim(),password=$('authPassword').value;
  $('loginBtn').disabled=true;message('Entrando...');
  try{const {error}=await client.auth.signInWithPassword({email,password});if(error)throw error;}
