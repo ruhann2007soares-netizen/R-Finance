@@ -133,6 +133,8 @@ const today=new Date();
 $('date').value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
 
 function setupNavigation(){
+ if($('app').dataset.navigationReady==='true')return;
+ $('app').dataset.navigationReady='true';
  const dashboardNodes=[document.querySelector('.intro'),document.querySelector('.grid'),document.querySelector('.section')];
  dashboardNodes.forEach(node=>{if(node)node.classList.add('page-view');if(node)node.dataset.view='dashboard'});
  const tx=document.querySelector('.transactions:not(#debtSection)');
